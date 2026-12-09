@@ -11,7 +11,7 @@ skills/learn-anchor/references/       persistence, teaching-core, diagnostic,
                                       route-materials, assessment, interview
 chat/core-prompt.md                   standalone merged prompt for plain chat
 CHANGELOG.md                          current capability overview
-adapters/claude-code/commands/        10 optional slash-command wrappers
+adapters/claude-code/commands/        11 optional slash-command wrappers
 adapters/install/                     install.ps1 / install.sh
 docs/install.md                       per-host install steps and verification
 README.md                             user-facing overview (Chinese)

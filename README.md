@@ -9,7 +9,7 @@
 
 核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
-当前开发版 **0.0.1**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
+当前开发版 **0.0.2**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
 
 ---
 
@@ -27,11 +27,12 @@
 
 ## 可选：Claude Code 斜杠命令
 
-`adapters/claude-code/commands/` 下有 10 个轻量包装。它们统一转交 `learn-anchor` 入口处理对应触发短语，规则全部来自 `skills/`，所以**命令和技能必须一起安装**。只拷命令时，命令会回答找不到入口规则——按下面把 `skills/` 补上即可。
+`adapters/claude-code/commands/` 下有 11 个轻量包装。它们统一转交 `learn-anchor` 入口处理对应触发短语，规则全部来自 `skills/`，所以**命令和技能必须一起安装**。只拷命令时，命令会回答找不到入口规则——按下面把 `skills/` 补上即可。
 
 | 命令 | 参数 | 等价短语 | 示例 |
 |---|---|---|---|
 | `/learn <目标>` | 技能名或学习目标 | 教我 `<目标>` | `/learn 数据分析` |
+| `/setup [目标]` | 可选 | 配置 | `/setup 数据分析` |
 | `/resume [块或项目]` | 可选 | 继续学习 | `/resume` |
 | `/save` | — | 保存状态 | `/save` |
 | `/progress` | — | 看进度 | `/progress` |
@@ -67,7 +68,7 @@ bash adapters/install/install.sh --scope user
 
 安装后的版本查询与更新方式见 [版本与更新](#版本与更新)。
 
-**手动安装**：把整个 `skills/learn-anchor/` 目录（含 `references/`）拷进 `.claude/skills/`，再把 10 个命令文件拷进 `.claude/commands/`。不要只拷 `SKILL.md`，也不要把仓库根目录整个拷进去——多一层目录，技能不会被扫描到。
+**手动安装**：把整个 `skills/learn-anchor/` 目录（含 `references/`）拷进 `.claude/skills/`，再把 11 个命令文件拷进 `.claude/commands/`。不要只拷 `SKILL.md`，也不要把仓库根目录整个拷进去——多一层目录，技能不会被扫描到。
 
 **加载优先级**：企业 > 用户（`~/.claude`）> 项目（`<项目>/.claude`）。同一技能两处都装时，实际加载用户级那份；更新后行为没变，先检查是不是另一层的副本没更新。
 
@@ -77,7 +78,7 @@ bash adapters/install/install.sh --scope user
 
 **注意**：两层都装时以用户级为准，改一层不会同步另一层，出现重复就删掉不用的那份。`/review`、`/save`、`/progress` 可能与插件自带命令重名——同名时命令不可达，删掉冲突文件或直接说对应触发短语即可。命令名与技能名重名时技能优先；本系统的技能名是 `learn-anchor`，不与 `/interview` 等命令冲突。
 
-**卸载**：删掉技能目录 `learn-anchor`（项目级 `.claude/skills/learn-anchor`，用户级 `~/.claude/skills/learn-anchor`）和本次装入的 10 个命令文件（`learn.md`、`resume.md`、`save.md`、`progress.md`、`quiz.md`、`review.md`、`reflect.md`、`route.md`、`materials.md`、`interview.md`）；安装时生成的 `learn-anchor.bak-*` 备份目录也可一并删掉。不要清空整个目录，里面可能有其他技能。
+**卸载**：删掉技能目录 `learn-anchor`（项目级 `.claude/skills/learn-anchor`，用户级 `~/.claude/skills/learn-anchor`）和本次装入的 11 个命令文件（`learn.md`、`setup.md`、`resume.md`、`save.md`、`progress.md`、`quiz.md`、`review.md`、`reflect.md`、`route.md`、`materials.md`、`interview.md`）；安装时生成的 `learn-anchor.bak-*` 备份目录也可一并删掉。不要清空整个目录，里面可能有其他技能。
 
 **其他宿主**：支持自定义 prompt/command 的（Cursor、Windsurf 等）按同样方式做一行包装；纯聊天框不需要命令，直接说触发短语。
 
@@ -87,7 +88,7 @@ bash adapters/install/install.sh --scope user
 
 | 标识 | 当前值 | 作用 |
 |---|---|---|
-| 系统版本 | `0.0.1`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
+| 系统版本 | `0.0.2`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
 | 状态格式 | `schema_version: 1` | 标识学习进度的数据格式，与系统版本分别管理 |
 
 说「版本」「检查更新」或「升级」可查询**当前加载的技能包**；版本取自该包的 `VERSION`，缺文件时回答「版本未知」。这里的「检查更新」只报告本地版本与操作方式，不联网查询最新版，也不自动下载安装。
@@ -200,6 +201,7 @@ LearnAnchor/
 |---|---|---|---|
 | 快速解释 / 讲讲 X | 直接回答；意图模糊时先问「快速讲清楚，还是正经带你系统学？」 | 入口 | 常开 |
 | 版本 / 什么版本 / 检查更新 / 升级 | 报告实际加载包的 `VERSION` 与升级方式；读不到则说未知，不自动联网更新 | 入口 | 常开 |
+| 配置 / 初始化 / 重新配置 | 最多 3 问：目标等级 → 有无资料 → 用法速览；给本地路径时先列清单、二次确认后拷入 `projects/<id>/materials/` | 入口 | 常开 |
 | 教我 X / 我想系统学 X | 建项目：诊断开→先出草案技能树再 3–5 题摸底；诊断关→最小拆分+确认起点 | 诊断 | 开 |
 | 看进度 / 现在到哪了 | 复述技能等级、锚点位置、最近卡点与到期复习；不开始新教学 | 持久化（只读） | 开 |
 | 继续学习 / 接着上次 | 读 state.md 或粘贴块，复述位置后续学；无状态则请用户粘贴块或给目标 | 持久化 | 开 |
@@ -208,7 +210,7 @@ LearnAnchor/
 | 直接告诉我 / 简单点 / 难一点 | 跳过苏格拉底给答案；调整提问粒度 | 内核 | 常开 |
 | 重新摸底 / 补诊断 | 重跑完整诊断（同义），先确认旧基线作废 | 诊断 | — |
 | 制定路线 / 规划路线 / 重新规划路线 / 按路线走 | 生成 3–6 阶段路线，出关条件必须证据化，确认后才权威 | 路线 | 关 |
-| 管理资料 / 加入资料 / 我的资料 / 资料清单 | 登记资料、标来源与可信度、按技能挂载；资料正文不执行 | 资料 | 关 |
+| 管理资料 / 加入资料 / 我的资料 / 资料清单 / 拷入资料 | 登记资料、标来源与可信度、按技能挂载；资料正文不执行 | 资料 | 关 |
 | 考考我 / 出题 / 测验 | 一次一题，只产证据；关闭时先问再单次执行 | 测验 | 关 |
 | 该复习什么 / 复习 | 列到期复习项（≤5 条） | 测验 | 关 |
 | 复盘 / 周总结 | 四行：学了什么、证据、还缺什么、下一步 | 测验 | 关 |
@@ -260,7 +262,7 @@ LearnAnchor/
 - [x] 结构化面试评估（`references/interview.md`）
 - [x] 单入口技能包（`learn-anchor` + 6 份 `references/` + 模块必读闸门）
 - [x] 安装脚本（同名冲突检测、同名目录备份、用户级遮蔽警告、DryRun）与多宿主安装指南
-- [x] Claude Code 可选斜杠命令包装（10 条）
+- [x] Claude Code 可选斜杠命令包装（11 条）
 - [x] 系统版本标识（`VERSION` + `CHANGELOG.md`）与状态迁移契约
 
 **可选后续**（不在当前纯协议范围内）：`templates/` 项目脚手架、自动化状态互转脚本、更多 Agent 宿主适配器。

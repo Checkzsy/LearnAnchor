@@ -20,7 +20,7 @@
 ### 1.5 诊断关闭时
 
 - 跳过 3–5 题摸底，**不做**完整诊断。
-- 仍拆 4–10 个技能（含 `type`、验收方式），写入初始 `skills` 和 `position` 锚点，并让用户确认起点；按第二节记录 `route.source/confirmed` 草案标记和用户资料的最小引用（模块关闭也不丢）。用户确认起点后写 `route.tree_confirmed=true`；`route.stages=[]` 或用户同时确认阶段草案时才同时写 `route.confirmed=true`，否则保持 `false` 并另行请用户确认阶段草案。
+- 仍拆 4–10 个技能（含 `type`、验收方式），写入初始 `skills` 和 `position` 锚点，并让用户确认起点；按第二节记录 `route.source/confirmed` 草案标记和用户资料的最小引用（模块关闭也不丢）；资料已按配置流程拷入时同时记 `local`。用户确认起点后写 `route.tree_confirmed=true`；`route.stages=[]` 或用户同时确认阶段草案时才同时写 `route.confirmed=true`，否则保持 `false` 并另行请用户确认阶段草案。
 - 自报等级只作起点参考，**不作为掌握证据**；初始等级**只写 0 或 1**，2 级及以上必须由后续教学证据产生。
 - 尚未完成诊断的项目写 `diagnostic.skipped=true`、`completed=false`，并在教学中标注「未诊断」。
 - 已 `completed=true` 的项目关闭诊断后保留基线和数据，不把 `completed` 改 false。

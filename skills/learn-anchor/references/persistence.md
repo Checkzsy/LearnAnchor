@@ -82,7 +82,7 @@ route:
   current_stage_name: <阶段名>  # 仅显示；缺失时回退 current_stage
   stages: [{ id, name, goal, skills: [<技能 id>], exit_criteria, status: pending|active|done|skipped }]
 materials:
-  - { id, name, location, type: book|course|doc|code|video|null,
+  - { id, name, location, local, type: book|course|doc|code|video|null,
       role: primary|supplementary|practice,
       covers: [<技能 id>],
       origin: user-provided|agent-generated|externally-verified|student-confirmed,
@@ -141,6 +141,7 @@ interview:
 | `route.stages` | 空列表；旧 `status=passed` 按 `done` 读，旧 `acceptance` 按 `exit_criteria` 读 |
 | `materials[].type` | null（未知，不猜） |
 | `materials[].role / origin / verified / status` | primary / user-provided / false / unread |
+| `materials[].local` | null（未拷入工作目录；只写相对 `projects/<id>/` 的副本路径） |
 | `materials[].covers` | 空列表 |
 | `assessment.history` | 空列表；只保留最近 20 条 |
 | `session.next_review` | 空列表；旧单日期按一条 `{skill: 未知, due: 日期, type: recall}` 读，不按证据日期猜 |
@@ -194,7 +195,7 @@ END_LEARNING_STATE
 | `skills[].acceptance` | `accept=` | 仅非标准验收必写；标准验收按 `type` 推导 |
 | `position.current_stage/current_stage_name + route.source/confirmed/tree_confirmed` | `route=` | 只投影当前阶段名与来源、确认状态；缺失 `tree=` 时按 `confirmed` 取值；完整 `route.stages` 与阶段 id 不写。恢复后 `position.current_stage` 为空、只显示阶段名，**不按名称猜阶段 id**；route 开启时按技能地图顺序继续并说明阶段未随块保存 |
 | `materials` | `materials=` / `material=` | `materials=` 只写数量与全部 id；`material=` 保留 P1 最小引用 id/name/role/origin/verified/location |
-| `materials[].type/covers/status` | 不写 | 恢复后按默认值，不推断覆盖关系 |
+| `materials[].type/covers/status/local` | 不写 | 恢复后按默认值，不推断覆盖关系与副本位置 |
 | `diagnostic.completed/skipped/baseline/unresolved` | `diag=` | yes → true/false；no → false/false；skipped → false/true；后两项保留 |
 | `session.misconceptions/last_summary` | `mis=` / `last=` | 保留 |
 | `session.next_review[]` | `next_review=` | 最多投影 3 条 `{skill,due,type}`，按到期排序；不写完整排程；超过 3 条时在块旁说明还有未写入的复习项不会随块保存 |

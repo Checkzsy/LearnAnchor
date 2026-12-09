@@ -37,13 +37,13 @@ bash adapters/install/install.sh --scope project --dry-run
 
 脚本行为：
 
-- 装 `skills/learn-anchor/`（入口 + 6 个 references）与 10 条命令到 `<项目>/.claude/` 或 `~/.claude/`。
+- 装 `skills/learn-anchor/`（入口 + 6 个 references）与 11 条命令到 `<项目>/.claude/` 或 `~/.claude/`。
 - 已存在同名技能目录 → 整体改名为 `learn-anchor.bak-<时间戳>` 再装，不删除。
 - 同名命令内容不同 → 默认跳过并提示；`-Force` / `--force` 才覆盖。
 - 装项目级且用户级也有 `learn-anchor` → 警告遮蔽（优先级：企业 > 用户 > 项目）。
 - 装完校验技能文件与 references，缺失则非零退出。
 
-**装完重启会话**，输入 `/` 应看到 10 条命令。
+**装完重启会话**，输入 `/` 应看到 11 条命令。
 
 ## 方式 B：其他有文件系统的 Agent
 
@@ -115,7 +115,7 @@ alwaysApply: true
 - **更新**：在更新后的仓库根目录重新跑安装脚本，输出会显示安装前后的版本；已有 `learn-anchor` 会先备份为 `learn-anchor.bak-<时间戳>`。方式 B 重新复制整个 `skills/learn-anchor`（含 `VERSION`）覆盖即可，宿主指针句不用改。
 - **版本在哪**：技能目录里的 `VERSION`（仓库内为 `skills/learn-anchor/VERSION`）；能力概览见仓库根 `CHANGELOG.md`。安装前可先 `-DryRun` / `--dry-run` 看版本与将写入的项。
 - **要不要迁移状态**：只有状态字段的 `schema_version` 主版本变化才需要；更新系统本身不动已有 `state.md`。迁移规则见 `skills/learn-anchor/references/persistence.md` 第九节，目前不自动迁移。
-- **卸载（Claude Code）**：删掉 `skills/learn-anchor` 与那 10 个命令文件；`learn-anchor.bak-*` 备份目录一并删。不要清空整个 `.claude/`，里面可能有别的技能。
+- **卸载（Claude Code）**：删掉 `skills/learn-anchor` 与那 11 个命令文件；`learn-anchor.bak-*` 备份目录一并删。不要清空整个 `.claude/`，里面可能有别的技能。
 - **卸载（方式 B）**：删掉复制过去的 `skills/learn-anchor`，并从宿主指令文件里移除指针段。
 - 卸载不影响已有学习状态：`projects/<项目>/state.md` 是用户数据，按需保留。
 

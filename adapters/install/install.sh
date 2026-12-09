@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 安装 LearnAnchor 单入口技能包与 10 条 Claude Code 命令。
+# 安装 LearnAnchor 单入口技能包与 11 条 Claude Code 命令。
 # 用法：bash install.sh [--scope project|user] [--target DIR] [--force] [--dry-run]
 set -eu
 scope="project"; force=0; dry=0; target="$(pwd)"
