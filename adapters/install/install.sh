@@ -26,9 +26,13 @@ src_skill="$repo/skills/learn-anchor"
 src_commands="$repo/adapters/claude-code/commands"
 [ -f "$src_skill/SKILL.md" ] || { echo "找不到 $src_skill/SKILL.md，请在完整仓库内运行。" >&2; exit 1; }
 skills_dir="$claude_root/skills"; commands_dir="$claude_root/commands"
+get_version() { if [ -f "$1/VERSION" ]; then tr -d '[:space:]' < "$1/VERSION"; else echo "未知"; fi; }
+new_version="$(get_version "$src_skill")"; dst_skill="$skills_dir/learn-anchor"
+if [ -e "$dst_skill" ]; then old_version="$(get_version "$dst_skill")"; version_note="$old_version -> $new_version"; else version_note="$new_version（新安装）"; fi
 
 if [ "$dry" -eq 1 ]; then
-  echo "预览（未写入）：$src_skill -> $skills_dir/learn-anchor"
+  echo "版本：$version_note"
+  echo "预览（未写入）：$src_skill -> $dst_skill"
   for src in "$src_commands"/*.md; do
     name="$(basename "$src")"
     if [ -e "$commands_dir/$name" ] && ! cmp -s "$src" "$commands_dir/$name" && [ "$force" -ne 1 ]; then
@@ -42,7 +46,6 @@ fi
 
 mkdir -p "$skills_dir" "$commands_dir"
 stamp="$(date +%Y%m%d-%H%M%S)"; installed=0; skipped=0; backups=""
-dst_skill="$skills_dir/learn-anchor"
 if [ -e "$dst_skill" ]; then backups="$dst_skill.bak-$stamp"; mv "$dst_skill" "$backups"; fi
 cp -R "$src_skill" "$dst_skill"; installed=$((installed + 1)); echo "  + skills/learn-anchor"
 for src in "$src_commands"/*.md; do
@@ -63,6 +66,7 @@ for ref in "$src_skill"/references/*.md; do
 done
 if [ -n "$missing" ]; then echo "安装校验失败，缺少：$missing" >&2; exit 1; fi
 echo "作用域：$scope（$claude_root）"
+echo "版本：$version_note"
 echo "已安装：$installed 项，跳过：$skipped 项"
 [ -n "$backups" ] && echo "旧版本备份：$backups"
 echo "完成。重启会话后生效；输入 / 可查看命令。"

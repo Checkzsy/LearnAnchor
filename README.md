@@ -9,6 +9,8 @@
 
 核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
+当前版本 **0.3.0**（`skills/learn-anchor/VERSION`），变更记录见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事，升级前可对照。
+
 ---
 
 ## 三种接入方式
@@ -62,6 +64,8 @@ bash adapters/install/install.sh --scope user
 ```
 
 脚本行为：目标已有 `learn-anchor` 时先备份为 `.bak-<时间戳>` 再装；同名命令内容不同默认跳过，`-Force` / `--force` 才覆盖；装项目级时会检查用户级是否也有同名技能并警告。
+
+**升级**：重跑同一条安装命令——脚本会打印 `旧版本 -> 新版本` 并把旧目录备份为 `.bak-<时间戳>`；手动安装则用新版覆盖整个 `skills/learn-anchor/`（含 `VERSION`），不要只覆盖 `SKILL.md`。回滚就是删掉新版、把备份目录改回 `learn-anchor`。状态格式是否需要迁移看 `schema_version`，规则见 `skills/learn-anchor/references/persistence.md` 第九节。
 
 **手动安装**：把整个 `skills/learn-anchor/` 目录（含 `references/`）拷进 `.claude/skills/`，再把 10 个命令文件拷进 `.claude/commands/`。不要只拷 `SKILL.md`，也不要把仓库根目录整个拷进去——多一层目录，技能不会被扫描到。
 

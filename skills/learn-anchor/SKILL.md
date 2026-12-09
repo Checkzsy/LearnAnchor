@@ -69,6 +69,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 考考我 / 出题 / 测验 / 复习 / 该复习什么 / 复盘 / 周总结 | 按 `references/assessment.md` 处理；off 时先问「要本次做一次测验 / 复习 / 复盘吗？这不改变开关」 | `references/assessment.md`（摘要 → 同意后正文） |
 | 模拟面试 / 面试模式 / 面试练习 | 按 `references/interview.md` 处理；off 时先问「要本次模拟一次吗？这不改变开关」 | `references/interview.md`（摘要 → 同意后正文） |
 | 开启 / 关闭 persistence、diagnostic 或四个模块 | 改 config 真实取值；只影响之后行为，不删数据；开启不等于立刻进入该模式 | `references/persistence.md` |
+| 版本 / 什么版本 / 检查更新 / 升级 | 报出技能目录 `VERSION` 里的版本；升级方式是重跑安装器或重新复制技能包，**不自动联网更新**；状态迁移按 `references/persistence.md` 第九节，只在用户要求时做 | `skills/learn-anchor/VERSION`（读不到就答版本未知，不猜） |
 
 `route:on` 且已有**用户确认的完整阶段**时，「教我 X / 继续学习」先按 `references/route-materials.md` 定位当前阶段，再按 `references/teaching-core.md` 教学；`route:off` 时按技能地图自选；`route:on` 但未确认时先请用户确认起点 / 阶段草案，确认前不按阶段推进（技能树与起点已确认、仅阶段草案未确认时，教学可按技能地图顺序继续）；阶段缺失时请求补全或重新规划，不臆造。
 

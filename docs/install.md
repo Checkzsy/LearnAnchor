@@ -112,7 +112,9 @@ alwaysApply: true
 
 ## 升级与卸载
 
-- **升级**：重新跑安装脚本（会备份旧技能目录）；方式 B 重新复制 `skills/learn-anchor` 覆盖即可，宿主的指针句不用改。
+- **升级**：重新跑安装脚本，输出会显示 `旧版本 -> 新版本`，旧技能目录备份为 `learn-anchor.bak-<时间戳>`；方式 B 重新复制整个 `skills/learn-anchor`（含 `VERSION`）覆盖即可，宿主指针句不用改。回滚：删掉新版目录，把备份改回 `learn-anchor`。
+- **版本在哪**：技能目录里的 `VERSION`（仓库内为 `skills/learn-anchor/VERSION`）；变更见仓库根 `CHANGELOG.md`。升级前可先 `-DryRun` / `--dry-run` 看版本与将写入的项。
+- **要不要迁移状态**：只有状态字段的 `schema_version` 主版本变化才需要；纯系统升级不动已有 `state.md`。迁移规则见 `skills/learn-anchor/references/persistence.md` 第九节，默认不自动迁移。
 - **卸载（Claude Code）**：删掉 `skills/learn-anchor` 与那 10 个命令文件；旧备份 `learn-anchor.bak-*` 一并删。不要清空整个 `.claude/`，里面可能有别的技能。
 - **卸载（方式 B）**：删掉复制过去的 `skills/learn-anchor`，并从宿主指令文件里移除指针段。
 - 卸载不影响已有学习状态：`projects/<项目>/state.md` 是用户数据，按需保留。

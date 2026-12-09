@@ -6,9 +6,11 @@ Portable, protocol-first learning system. One entry skill plus six reference mod
 
 ```
 skills/learn-anchor/SKILL.md          single entry: triggers, routing, switches, gates
+skills/learn-anchor/VERSION           system version, also copied into installed bundle
 skills/learn-anchor/references/       persistence, teaching-core, diagnostic,
                                       route-materials, assessment, interview
 chat/core-prompt.md                   standalone merged prompt for plain chat
+CHANGELOG.md                          user-visible version history
 adapters/claude-code/commands/        10 optional slash-command wrappers
 adapters/install/                     install.ps1 / install.sh
 docs/install.md                       per-host install steps and verification
@@ -25,6 +27,7 @@ THIRD_PARTY_NOTICES.md                upstream MIT notice
 5. **No fabricated state or evidence.** If you cannot write files, say "not saved" and emit a paste block instead. Never claim persistence you do not have.
 6. **Defaults:** `persistence: on`, `diagnostic: on`, `route/materials/assessment/interview: off`. Turning a module on means "available", not "currently running". An off module may run once after explicit user consent without changing the switch.
 7. **Compatibility:** `schema_version` stays `1`; new fields are optional with defaults; old states must still load.
+8. **Versioning:** the system version lives only in `skills/learn-anchor/VERSION` (semver). Any behavior change must bump it, add a `CHANGELOG.md` entry, and update the version sentence in `chat/core-prompt.md`. Do not reuse `schema_version` for this; state migration rules live in `references/persistence.md` section 9.
 
 ## How to install (when a user asks you to deploy this)
 

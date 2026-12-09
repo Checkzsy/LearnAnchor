@@ -14,20 +14,31 @@ function Test-SameContent([string]$a, [string]$b) {
   for ($i = 0; $i -lt $x.Length; $i++) { if ($x[$i] -ne $y[$i]) { return $false } }
   return $true
 }
+function Get-SkillVersion([string]$dir) {
+  $f = Join-Path $dir 'VERSION'
+  if (Test-Path $f) { return (Get-Content $f -Raw).Trim() }
+  return '未知'
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $claudeRoot = if ($Scope -eq 'user') { Join-Path $HOME '.claude' } else { Join-Path $Target '.claude' }
 $skillsDir = Join-Path $claudeRoot 'skills'
 $commandsDir = Join-Path $claudeRoot 'commands'
 $srcSkill = Join-Path $repo 'skills\learn-anchor'
 $srcCommands = Join-Path $repo 'adapters\claude-code\commands'
+$newVersion = Get-SkillVersion $srcSkill
+$dstSkill = Join-Path $skillsDir 'learn-anchor'
+$oldVersion = if (Test-Path $dstSkill) { Get-SkillVersion $dstSkill } else { $null }
 
 if (-not (Test-Path (Join-Path $srcSkill 'SKILL.md'))) {
   Write-Error "找不到 $srcSkill\SKILL.md，请在完整仓库内运行。"
   exit 1
 }
 
+$versionNote = if ($oldVersion) { "$oldVersion -> $newVersion" } else { "$newVersion（新安装）" }
+
 if ($DryRun) {
-  Write-Host "预览（未写入）：$srcSkill -> $(Join-Path $skillsDir 'learn-anchor')"
+  Write-Host "版本：$versionNote"
+  Write-Host "预览（未写入）：$srcSkill -> $dstSkill"
   Get-ChildItem -Path $srcCommands -Filter '*.md' | ForEach-Object {
     $dst = Join-Path $commandsDir $_.Name
     $diff = (Test-Path $dst) -and (-not (Test-SameContent $dst $_.FullName))
@@ -40,7 +51,6 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $installed = @(); $skipped = @(); $backups = @()
 
 # 技能整包：同名目录先改名备份，绝不删除
-$dstSkill = Join-Path $skillsDir 'learn-anchor'
 if (Test-Path $dstSkill) {
   $bak = "$dstSkill.bak-$stamp"
   Move-Item -Path $dstSkill -Destination $bak
@@ -84,6 +94,7 @@ if ($missing.Count -gt 0) {
 }
 
 Write-Host "作用域：$Scope（$claudeRoot）"
+Write-Host "版本：$versionNote"
 Write-Host "已安装：$($installed.Count) 项"
 $installed | ForEach-Object { Write-Host "  + $_" }
 if ($skipped.Count -gt 0) {
