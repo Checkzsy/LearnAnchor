@@ -16,8 +16,10 @@
 | 环境 | 做法 |
 |---|---|
 | 支持 skills 的 Agent（Claude Code 等） | 用一个技能目录 `skills/learn-anchor/`（入口 + 6 个 references），用安装脚本装入 |
-| 有文件系统但不支持 skills | 在项目的 `CLAUDE.md` / `AGENTS.md` 里指向 `skills/learn-anchor/SKILL.md`，并允许它读取同目录 `references/` |
+| 有文件系统但不支持 skills | 把 `skills/learn-anchor/` 复制到项目里，再在 `AGENTS.md` / `.cursor/rules/` / `GEMINI.md` 等宿主指令文件中指向它（逐宿主步骤与可粘贴片段见 [docs/install.md](docs/install.md)） |
 | 纯聊天框 | 把 `chat/core-prompt.md` 整段贴进系统提示或首条消息 |
+
+让 **Agent 自己照着装**：根目录的 [AGENTS.md](AGENTS.md) 写了仓库约定、安装契约和验证清单；具体命令与排错见 [docs/install.md](docs/install.md)。
 
 **为什么只有一个技能**：技能靠 description 竞争触发，装 7 个独立技能时，模块可能被直接调用而跳过入口（能力探测、状态恢复、开关检查），也更容易和别人的同名技能（`interview`、`assessment`、`diagnostic`）撞车。单入口让模型只有一条路径进来，模块正文按需读取，常驻上下文反而更小。代价是必须先读 `references/` 才能执行对应模块——入口里的加载闸门就是为此设的。
 
