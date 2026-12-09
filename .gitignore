@@ -1,0 +1,6 @@
+# 运行时与个人学习数据
+.claude/
+projects/
+__pycache__/
+*.pyc
+.DS_Store
