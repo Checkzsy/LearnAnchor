@@ -151,7 +151,7 @@ interview:
 
 - **从未启用且没有数据**的模块：整块省略，不写空结构。
 - **用过之后被关闭**的模块：**保留已有数据，只停止该模块的主动更新**；重开不重新初始化。
-- **P1 初始化元数据例外**：`route.source/confirmed` 和用户提供资料的最小条目即使对应模块从未开启也要保留。它们用于标记技能树草案与资料来源，不代表启用了路线或资料管理模块；确认技能树时按 references/diagnostic.md（诊断关闭时按 SKILL.md）写 `route.tree_confirmed=true`，`route.confirmed` 仅在无阶段草案或阶段草案一并确认时为 `true`。
+- **P1 初始化元数据例外**：`route.source/confirmed` 和用户提供资料的最小条目即使对应模块从未开启也要保留。它们用于标记技能树草案与资料来源，不代表启用了路线或资料管理模块；确认技能树时按 references/diagnostic.md（诊断关闭时按 SKILL.md「新项目按诊断开关分流」一节）写 `route.tree_confirmed=true`，`route.confirmed` 仅在无阶段草案或阶段草案一并确认时为 `true`。
 
 ---
 
@@ -213,7 +213,7 @@ END_LEARNING_STATE
 - `resume from: <块>` 是**解析并恢复**的入口，不是生成状态块的命令；用户说「保存状态」时才生成块。
 - 宽松解析：未知字段忽略；缺失字段按第二节默认值补齐，**不推断**。
 - 恢复出的 `config` 按实际值使用：`persistence:off` 保持关闭，`diagnostic:off` 保持关闭，不重置成 on。`persistence:off` 下恢复只在本会话生效，不自动写回文件。
-- 恢复 `diagnostic.completed=false, skipped=true`：沿用未诊断路径，不重跑诊断。恢复 `completed=false, skipped=false` 且 `diagnostic:off`：不补做诊断，按 diagnostic 1.5 做最小拆分并标 `skipped=true`，不因「无基线」拒绝路由。`completed=true` 的项目不再进入诊断；用户说「重新摸底」或「补诊断」（同义）时，先确认是否忽略旧基线，再明确开始一次新诊断，不因重开开关而自动重测。
+- 恢复 `diagnostic.completed=false, skipped=true`：沿用未诊断路径，不重跑诊断。恢复 `completed=false, skipped=false` 且 `diagnostic:off`：不补做诊断，按 `references/diagnostic.md` §1.5 做最小拆分并标 `skipped=true`，不因「无基线」拒绝路由。`completed=true` 的项目不再进入诊断；用户说「重新摸底」或「补诊断」（同义）时，先确认是否忽略旧基线，再明确开始一次新诊断，不因重开开关而自动重测。
 - 恢复后按 `route.tree_confirmed` 分流（字段缺失时取 `route.confirmed` 的值）：`false`（含 `skipped=true` 的最小拆分草案）→ 先展示技能树草案与建议起点并请求确认，**确认前不进入教学**；用户确认后写 `route.tree_confirmed=true`（无阶段草案时同时写 `route.confirmed=true`）再续学；有未确认阶段草案时另行请用户确认阶段。`true` 且 `route.confirmed=false`（仅阶段草案未确认）→ 不重复确认技能树、不阻断教学，按技能地图顺序继续（见 references/teaching-core.md），只请用户确认或重新规划阶段（见 references/route-materials.md）。
 - **块中没有 `route=` 行时**：`diag=yes` 视为 `confirmed=true`（P1 已完成诊断的旧块），`diag=skipped` 或缺失才视为 `false`；不要因默认值 false 把所有旧块困在确认循环。块不携带 `route.stages` 属于已知有损，**不因缺阶段而重建路线或重新确认技能树**；route 为 on 但阶段缺失时，按技能地图顺序选下一技能并说明「路线阶段未随块保存」。
 - 「继续学习」但既无状态文件也无粘贴块：请用户粘贴状态块或给出学习目标；**不凭对话历史推断进度，不自动进入诊断**。

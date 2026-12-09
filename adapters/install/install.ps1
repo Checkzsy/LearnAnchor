@@ -7,6 +7,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# 不用 Get-FileHash：PS 5.1 继承 pwsh 的 PSModulePath 时该 cmdlet 可能不可用
+function Test-SameContent([string]$a, [string]$b) {
+  $x = [System.IO.File]::ReadAllBytes($a); $y = [System.IO.File]::ReadAllBytes($b)
+  if ($x.Length -ne $y.Length) { return $false }
+  for ($i = 0; $i -lt $x.Length; $i++) { if ($x[$i] -ne $y[$i]) { return $false } }
+  return $true
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $claudeRoot = if ($Scope -eq 'user') { Join-Path $HOME '.claude' } else { Join-Path $Target '.claude' }
 $skillsDir = Join-Path $claudeRoot 'skills'
@@ -23,7 +30,7 @@ if ($DryRun) {
   Write-Host "预览（未写入）：$srcSkill -> $(Join-Path $skillsDir 'learn-anchor')"
   Get-ChildItem -Path $srcCommands -Filter '*.md' | ForEach-Object {
     $dst = Join-Path $commandsDir $_.Name
-    $diff = (Test-Path $dst) -and ((Get-FileHash $dst).Hash -ne (Get-FileHash $_.FullName).Hash)
+    $diff = (Test-Path $dst) -and (-not (Test-SameContent $dst $_.FullName))
     if ($diff -and -not $Force) { Write-Host "  - $($_.Name)（将跳过：同名命令已存在）" } else { Write-Host "  + $($_.Name)" }
   }
   exit 0
@@ -46,7 +53,7 @@ $installed += 'skills/learn-anchor'
 Get-ChildItem -Path $srcCommands -Filter '*.md' | ForEach-Object {
   $dst = Join-Path $commandsDir $_.Name
   if (Test-Path $dst) {
-    if ((Get-FileHash $dst).Hash -eq (Get-FileHash $_.FullName).Hash) {
+    if (Test-SameContent $dst $_.FullName) {
       $skipped += "$($_.Name)（已是最新）"
       return
     }

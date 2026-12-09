@@ -41,7 +41,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 测验、复习、复盘 | `references/assessment.md` | 默认 off，只产出事实与候选证据 |
 | 模拟面试 | `references/interview.md` | 默认 off，只产出报告与候选证据 |
 
-状态块模板 **不复制进本文件**，只存在于 `references/persistence.md`；需要生成或解析状态块时按该文件第三节执行。
+状态块模板 **不复制进本文件**，只存在于 `references/persistence.md`；生成或解析状态块按该文件第三节；恢复 / 继续学习流程按第四节。
 
 ---
 
