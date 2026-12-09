@@ -9,7 +9,7 @@
 
 核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
-当前版本 **0.3.0**（`skills/learn-anchor/VERSION`），变更记录见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事，升级前可对照。
+当前版本 **0.3.0**（`skills/learn-anchor/VERSION`），变更记录见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；完整操作见下方 [版本与升级](#版本与升级)。
 
 ---
 
@@ -49,7 +49,7 @@
 | 当前项目 | `<项目>/.claude/skills/` | `<项目>/.claude/commands/` |
 | 所有项目（用户级） | `~/.claude/skills/` | `~/.claude/commands/` |
 
-**推荐：用安装脚本**（自动检测同名命令、备份旧版本、安装后校验；加 `-DryRun` / `--dry-run` 只预览不写入）
+**推荐：用安装脚本**（自动检测同名命令、备份旧技能目录、安装后校验；加 `-DryRun` / `--dry-run` 只预览不写入）
 
 ```powershell
 # Windows：在 LearnAnchor 仓库根目录执行
@@ -65,7 +65,7 @@ bash adapters/install/install.sh --scope user
 
 脚本行为：目标已有 `learn-anchor` 时先备份为 `.bak-<时间戳>` 再装；同名命令内容不同默认跳过，`-Force` / `--force` 才覆盖；装项目级时会检查用户级是否也有同名技能并警告。
 
-**升级**：重跑同一条安装命令——脚本会打印 `旧版本 -> 新版本` 并把旧目录备份为 `.bak-<时间戳>`；手动安装则用新版覆盖整个 `skills/learn-anchor/`（含 `VERSION`），不要只覆盖 `SKILL.md`。回滚就是删掉新版、把备份目录改回 `learn-anchor`。状态格式是否需要迁移看 `schema_version`，规则见 `skills/learn-anchor/references/persistence.md` 第九节。
+安装后的版本查询、更新、回滚与状态兼容说明见 [版本与升级](#版本与升级)。
 
 **手动安装**：把整个 `skills/learn-anchor/` 目录（含 `references/`）拷进 `.claude/skills/`，再把 10 个命令文件拷进 `.claude/commands/`。不要只拷 `SKILL.md`，也不要把仓库根目录整个拷进去——多一层目录，技能不会被扫描到。
 
@@ -83,16 +83,71 @@ bash adapters/install/install.sh --scope user
 
 ---
 
+## 版本与升级
+
+| 标识 | 当前值 | 作用 |
+|---|---|---|
+| 系统版本 | `0.3.0` | 技能目录里的 `VERSION`，随整个技能包一起安装；变更见 [CHANGELOG.md](CHANGELOG.md) |
+| 状态格式 | `schema_version: 1` | 标识学习进度的数据格式，与系统版本分别管理 |
+
+说「版本」「检查更新」或「升级」可查询**当前加载的技能包**；版本取自该包的 `VERSION`，缺文件时回答「版本未知」。这里的「检查更新」只报告本地版本与操作方式，不联网查询最新版，也不自动下载安装。
+
+### 更新已安装的系统
+
+先更新 **LearnAnchor 源仓库**：在仓库根目录确认 `git status --short` 没有输出，再运行 `git pull --ff-only`；用 ZIP 下载的用户重新下载新版完整仓库。只重跑旧源码里的安装器，不会取得新版。阅读变更记录后，在更新后的仓库根目录按**原安装范围与目标目录**操作。
+
+```powershell
+# Windows：先预览，再升级用户级安装
+.\adapters\install\install.ps1 -Scope user -DryRun
+.\adapters\install\install.ps1 -Scope user
+# 原为项目级安装时，两条均改用 -Scope project -Target "E:\Project\你的项目"
+```
+
+```bash
+# macOS / Linux：先预览，再升级用户级安装
+bash adapters/install/install.sh --scope user --dry-run
+bash adapters/install/install.sh --scope user
+# 原为项目级安装时，两条均改用 --scope project --target "/path/to/your project"
+```
+
+安装器显示 `旧版本 -> 新版本`；**仅当目标位置已有 `learn-anchor` 时**，技能旧目录才会备份为 `learn-anchor.bak-<时间戳>`，首次安装没有可备份的单入口。同名命令内容不同默认跳过；先检查跳过清单，确认待覆盖的文件均为 LearnAnchor 的旧包装，并**自行备份这些命令文件**，再决定是否用 `-Force` / `--force` 重跑。该参数会覆盖所有内容不同的同名命令，安装器不会为命令自动创建备份。
+
+#### 从 0.1 / 0.2 的旧技能布局迁移
+
+0.3.0 之前是 7 个独立技能目录（`learning-system`、`teaching-core`、`diagnostic`、`persistence`、`route-materials`、`assessment`、`interview`），没有 `learn-anchor`，安装器**不会识别、迁移或删除**这些旧目录：直接安装会得到新旧两套入口，旧入口仍可能被触发。同一份清单也出现在 [安装指南的验证一节](docs/install.md#装完怎么验证)。
+
+先核实每个目录确实属于 LearnAnchor（这些名称很通用，可能属于其他项目的技能）：查看目录里的 `SKILL.md` 与 `references/`，确认内容与本仓库旧版一致。只处理核实过的目录，把它们**备份或移出技能扫描路径**（如移到 `.claude/skills-backup-<日期>/`），再安装单入口包。系统版本仍为 0.3.0，本次没有旧布局自动迁移工具。
+
+其他接入方式：
+
+- **手动复制 / 有文件系统的 Agent**：已安装 `learn-anchor/` 的先备份，再用新版整个目录替换（包括 `SKILL.md`、`references/`、`VERSION`）；从旧 7 技能布局迁移的，按上一小节先核实并移开旧目录。宿主指令文件中的入口指针不用改。不要只覆盖 `SKILL.md`。
+- **纯聊天框**：先说「保存状态」并自行保管输出块；在新会话粘贴新版 `chat/core-prompt.md`，再用 `resume from: <旧块>` 恢复。状态块是压缩投影，不包含完整阶段表、历史记录和面试报告，这些内容不会由块自动还原。
+
+### 状态兼容与回滚
+
+升级系统不改写已有 `state.md`。当前 `schema_version: 1` 的可选新字段在读取时补默认值，不因升级回写迁移；未来跨主版本迁移必须有明确字段映射，先备份、说明差异并取得用户确认。没有迁移规则时保留旧数据，不猜测转换；目前没有自动迁移工具。完整约定见 [persistence 第九节](skills/learn-anchor/references/persistence.md#九状态迁移schema_version)。
+
+回滚时，先移开新版技能目录，再把对应的 `learn-anchor.bak-<时间戳>` 恢复为 `learn-anchor`；如升级时强制替换过命令，也从**自行保存的命令备份**恢复对应文件。从 0.1 / 0.2 旧布局迁移的，没有 `learn-anchor.bak-*` 可恢复：移开单入口 `learn-anchor` 目录，再把**你自行备份的旧 7 个技能目录**放回原位置。手动安装使用自己保存的目录备份，纯聊天使用旧提示词与兼容状态块；保留 `projects/<项目>/state.md` 等用户数据。若已做跨主版本状态迁移，应配套恢复迁移前状态备份。
+
+完成升级或回滚后重启会话，再问「版本」核对实际加载的包。Claude Code 按企业 > 用户 > 项目加载同名技能；版本没变时先检查是否有用户级旧包遮蔽项目级新包，安装到另一范围不会替换原范围的文件。同时检查项目级与用户级两处 `.claude/skills/`，确认没有残留的 LearnAnchor 旧入口（上面 7 个目录名）；同名目录只能凭内容判定归属，属于其他项目的技能不要删。
+
+---
+
 ## 目录结构
 
 ```text
 LearnAnchor/
 ├── README.md
+├── AGENTS.md                       # 给 Agent 的仓库与安装约定
+├── CHANGELOG.md                    # 按系统版本记录变更
 ├── .gitignore
 ├── THIRD_PARTY_NOTICES.md          # 上游来源与许可声明
+├── docs/
+│   └── install.md                 # 分宿主安装、验证与排错
 ├── skills/
 │   └── learn-anchor/
 │       ├── SKILL.md                # 唯一入口：意图识别 / 路由 / 开关 / 加载闸门
+│       ├── VERSION                 # 随技能包分发的系统版本
 │       └── references/             # 按需读取的模块正文
 │           ├── teaching-core.md    # 技能地图 / 单问循环 / 证据评估
 │           ├── diagnostic.md       # 拆技能树 / 摸底 / 起点建议
@@ -152,6 +207,7 @@ LearnAnchor/
 | 你说的话 | 系统行为 | 属于 | 默认 |
 |---|---|---|---|
 | 快速解释 / 讲讲 X | 直接回答；意图模糊时先问「快速讲清楚，还是正经带你系统学？」 | 入口 | 常开 |
+| 版本 / 什么版本 / 检查更新 / 升级 | 报告实际加载包的 `VERSION` 与升级方式；读不到则说未知，不自动联网更新 | 入口 | 常开 |
 | 教我 X / 我想系统学 X | 建项目：诊断开→3–5 题摸底；诊断关→最小拆分+确认起点 | 诊断 | 开 |
 | 看进度 / 现在到哪了 | 复述技能等级、锚点位置、最近卡点与到期复习；不开始新教学 | 持久化（只读） | 开 |
 | 继续学习 / 接着上次 | 读 state.md 或粘贴块，复述位置后续学；无状态则请用户粘贴块或给目标 | 持久化 | 开 |
@@ -210,6 +266,8 @@ P1–P3 协议文档与模块均已完成，四个可选模块默认关闭；`st
 - [x] P2 路线与资料管理（`route-materials`）
 - [x] P3 测验 / 复习 / 复盘（`assessment`）
 - [x] P3 结构化面试评估（`interview`）
+- [x] 单入口技能包、冲突检测安装器与多宿主安装指南
+- [x] 系统版本管理（`VERSION` + `CHANGELOG.md`）、升级回滚说明与状态迁移契约
 - [x] Claude Code 可选斜杠命令包装（10 条）
 - [x] 单入口技能包（7 技能合并为 `learn-anchor` + `references/`，模块必读闸门）
 - [x] 安装脚本（同名冲突检测、旧版备份、用户级遮蔽警告、DryRun）
