@@ -1,8 +1,3 @@
----
-name: interview
-description: 面向目标岗位或能力的结构化面试评估。当用户说「模拟面试」「面试模式」「面试练习」或开启面试时使用。默认关闭，一次一问、不教学不剧透，结束给出有依据的报告，确认后才写状态。
----
-
 # 面试模式
 
 ## 触发与开场
@@ -31,7 +26,7 @@ description: 面向目标岗位或能力的结构化面试评估。当用户说�
 - 没问到或只跳过的技能标「未评估」，不强行评级。
 - 列最该补的三个缺口及下一步建议；不足三个就按实列出，跳过项注明「待补测」，不编造缺口。
 - 报告后只问一个确认问题：「是否将本次报告与证据写入学习状态？」不同意则只保留本次对话里的报告，不改既有状态。
-- 用户同意后更新 `interview.last`，只保留最近一次；逐技能的真实表现作为**候选证据**交 teaching-core，由 teaching-core 按 P1 规则写入 `skills[].evidence` 并决定等级。interview 自己不写 `skills`、不改 level。
+- 用户同意后更新 `interview.last`，只保留最近一次；逐技能的真实表现作为**候选证据**按 references/teaching-core.md 的 P1 规则写入 `skills[].evidence` 并决定等级。本文件不写 `skills`、不改 level。
 - articulation 指能力或 `skills[].type`，**不是新的 evidence.type**；候选证据只用 `recall / explain / apply / transfer / teach_back` 中实际符合的一项，带 note 与 date，note 标注表达表现。
 - 不创建不存在的技能；没有持久技能地图时不写 `skills` 证据，说明需先建立并确认地图。`interview.last` 是否落盘仍按用户确认与 `persistence` 开关执行。
 
@@ -45,8 +40,8 @@ description: 面向目标岗位或能力的结构化面试评估。当用户说�
 | `scores[]` | `{skill, rating, note}`；rating 为强 / 中 / 弱，note 为作答依据 |
 | `gaps[]` | 实际缺口与待补测项 |
 
-- `interview.last` 默认 `null`；子字段均可缺省，默认见 persistence。整场面试中只读状态；报告确认前不写任何学习状态，运行中题目与回答仅留本次会话。
-- 只读 project、skills、gaps、position 与 session；获确认后**只写** `interview.last`。候选证据交 teaching-core 写入 `skills[].evidence`，interview 不写技能等级、不写 `skills`、不写 assessment.history。
+- `interview.last` 默认 `null`；子字段均可缺省，默认见 references/persistence.md。整场面试中只读状态；报告确认前不写任何学习状态，运行中题目与回答仅留本次会话。
+- 只读 project、skills、gaps、position 与 session；获确认后**只写** `interview.last`。候选证据按 references/teaching-core.md 写入 `skills[].evidence`，本文件不写技能等级、不写 `skills`、不写 assessment.history。
 - 「同意写入」只表示把报告与候选证据并入**当前学习状态**，不等于「保存状态」：`persistence:off` 时仍只在会话内更新，不创建文件、不输出块、不归档、不跨会话保留；用户显式说「保存状态」时才按 persistence 单次保存规则执行。
 - 路线阶段只是建议范围：显式面试可以评估地图中其他技能，但不得借此推进阶段、改 `route.stages[]` 状态或当前阶段指针。
 - 粘贴块只带最近的逐技能评级摘要；不保存完整报告、问题或作答，也不能用恢复出的评级补造掌握证据。

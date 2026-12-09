@@ -1,8 +1,3 @@
----
-name: diagnostic
-description: 学习开始前的诊断定位。当新建学习项目、用户说「我想系统学 X」、用户要求重新摸底、或诊断开启时学习目标发生变化时使用。负责把目标拆成 4–10 个子技能、用 3–5 道由易到难的问题摸底、产出技能地图和起点建议。已有基线时不重跑。
----
-
 # 诊断定位
 
 ## 一、什么时候跑
@@ -81,8 +76,8 @@ articulation 表达答辩     验收：能结构化讲清楚并回应追问
 2. 让用户确认或调整起点；**用户确认技能树后写 `route.tree_confirmed=true`**（`route.stages=[]` 或用户同时确认阶段草案时再写 `route.confirmed=true`），1.5 的起点确认同样适用。只有用户确认才写 true。
 3. 写入状态（`paste` 时更新会话内状态、`save state` 才导出块；`off` 时只在本会话内更新，不自动出块或归档）：
    - `diagnostic`：`completed`（完整诊断完成时 true，并把 `skipped` 置回 false）/ `skipped` / `baseline` / `unresolved`；尚未完成诊断的项目关闭诊断走 1.5 时写 `completed=false, skipped=true`，已完成的项目保留 true
-   - 初始 `skills`：含 `id`、`name`、`type`、`level`、`target`、`parent`；非标准验收写 `acceptance`。**重新摸底或原项目目标重置时替换旧 `skills`，不与旧树合并**，并清理旧阶段 / 复习 / 历史 / 面试数据（清理项见 persistence「重新摸底」）；旧数据归档
+   - 初始 `skills`：含 `id`、`name`、`type`、`level`、`target`、`parent`；非标准验收写 `acceptance`。**重新摸底或原项目目标重置时替换旧 `skills`，不与旧树合并**，并清理旧阶段 / 复习 / 历史 / 面试数据（清理项见 references/persistence.md「重新摸底」）；旧数据归档
    - `position` 初始锚点：`current_skill` / `current_step` / `status: learning` / `next_action` / `updated`
-   - `route.source` 与 `route.confirmed`：有资料 `source=provided`、只有目标 `source=agent-generated`（旧值 `generated` 同义）；`route.confirmed` 与 `route.tree_confirmed` 初始均为 `false`；用户确认技能树只把 `tree_confirmed` 改为 `true`，`confirmed` 在无阶段草案或阶段草案一并确认时才为 `true`。生成 / 重排阶段只把 `route.confirmed` 改回 `false`，`tree_confirmed` 保持 `true`。`current_stage` 可空；阶段表由 route 模块在开启并规划时创建，诊断不建。
+   - `route.source` 与 `route.confirmed`：有资料 `source=provided`、只有目标 `source=agent-generated`（旧值 `generated` 同义）；`route.confirmed` 与 `route.tree_confirmed` 初始均为 `false`；用户确认技能树只把 `tree_confirmed` 改为 `true`，`confirmed` 在无阶段草案或阶段草案一并确认时才为 `true`。生成 / 重排阶段只把 `route.confirmed` 改回 `false`，`tree_confirmed` 保持 `true`。`current_stage` 可空；阶段表按 references/route-materials.md 在开启并规划时创建，诊断不建。
    - `materials` 条目（用户提供了资料时）：保留 id / name / location / role / origin / verified 的最小引用，即使 materials 模块默认关闭也不丢
 4. 若 `project` / `config` / `capabilities` 还没初始化，交给 persistence 建骨架后再写；`persistence:off` 时只在会话内建立，不创建 `state.md` 或归档。

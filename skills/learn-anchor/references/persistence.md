@@ -1,8 +1,3 @@
----
-name: persistence
-description: 学习状态协议。当需要保存学习进度（save state）、恢复学习（resume from）、跨会话继续、或修改系统开关时使用。定义 state.md 的唯一 schema、纯聊天状态块的有损投影规则、缺失字段的默认值，以及能力不足时的降级与诚实规则。
----
-
 # 状态协议 v1
 
 ## 一、唯一状态源
@@ -10,7 +5,7 @@ description: 学习状态协议。当需要保存学习进度（save state）、
 | 环境 | 状态载体 | 地位 |
 |---|---|---|
 | `persistence: file` | `projects/<id>/state.md` | 权威源 |
-| `persistence: paste`（纯聊天默认） | `LEARNING_STATE/v1` 可粘贴块 | 同一协议的**有损投影** |
+| `persistence: paste`（纯聊天默认） | `LEARNING_STATE/v1` 可粘贴块（模板见第三节） | 同一协议的**有损投影** |
 
 对话历史不是跨会话状态源——不能依赖「模型记得上次说过什么」。同一会话**只用一份当前状态**，不把文件和块各自推进。`persistence: off` 时只在本会话内更新，不自动写文件或输出块。
 
@@ -156,7 +151,7 @@ interview:
 
 - **从未启用且没有数据**的模块：整块省略，不写空结构。
 - **用过之后被关闭**的模块：**保留已有数据，只停止该模块的主动更新**；重开不重新初始化。
-- **P1 初始化元数据例外**：`route.source/confirmed` 和用户提供资料的最小条目即使对应模块从未开启也要保留。它们用于标记技能树草案与资料来源，不代表启用了路线或资料管理模块；确认技能树时由 diagnostic（诊断关闭时由入口）写 `route.tree_confirmed=true`，`route.confirmed` 仅在无阶段草案或阶段草案一并确认时为 `true`。
+- **P1 初始化元数据例外**：`route.source/confirmed` 和用户提供资料的最小条目即使对应模块从未开启也要保留。它们用于标记技能树草案与资料来源，不代表启用了路线或资料管理模块；确认技能树时按 references/diagnostic.md（诊断关闭时按 SKILL.md）写 `route.tree_confirmed=true`，`route.confirmed` 仅在无阶段草案或阶段草案一并确认时为 `true`。
 
 ---
 
@@ -219,9 +214,9 @@ END_LEARNING_STATE
 - 宽松解析：未知字段忽略；缺失字段按第二节默认值补齐，**不推断**。
 - 恢复出的 `config` 按实际值使用：`persistence:off` 保持关闭，`diagnostic:off` 保持关闭，不重置成 on。`persistence:off` 下恢复只在本会话生效，不自动写回文件。
 - 恢复 `diagnostic.completed=false, skipped=true`：沿用未诊断路径，不重跑诊断。恢复 `completed=false, skipped=false` 且 `diagnostic:off`：不补做诊断，按 diagnostic 1.5 做最小拆分并标 `skipped=true`，不因「无基线」拒绝路由。`completed=true` 的项目不再进入诊断；用户说「重新摸底」或「补诊断」（同义）时，先确认是否忽略旧基线，再明确开始一次新诊断，不因重开开关而自动重测。
-- 恢复后按 `route.tree_confirmed` 分流（字段缺失时取 `route.confirmed` 的值）：`false`（含 `skipped=true` 的最小拆分草案）→ 先展示技能树草案与建议起点并请求确认，**确认前不进入教学**；用户确认后写 `route.tree_confirmed=true`（无阶段草案时同时写 `route.confirmed=true`）再续学；有未确认阶段草案时另行请用户确认阶段。`true` 且 `route.confirmed=false`（仅阶段草案未确认）→ 不重复确认技能树、不阻断教学，按技能地图顺序继续（见 teaching-core），只请用户确认或重新规划阶段（见 route-materials）。
+- 恢复后按 `route.tree_confirmed` 分流（字段缺失时取 `route.confirmed` 的值）：`false`（含 `skipped=true` 的最小拆分草案）→ 先展示技能树草案与建议起点并请求确认，**确认前不进入教学**；用户确认后写 `route.tree_confirmed=true`（无阶段草案时同时写 `route.confirmed=true`）再续学；有未确认阶段草案时另行请用户确认阶段。`true` 且 `route.confirmed=false`（仅阶段草案未确认）→ 不重复确认技能树、不阻断教学，按技能地图顺序继续（见 references/teaching-core.md），只请用户确认或重新规划阶段（见 references/route-materials.md）。
 - **块中没有 `route=` 行时**：`diag=yes` 视为 `confirmed=true`（P1 已完成诊断的旧块），`diag=skipped` 或缺失才视为 `false`；不要因默认值 false 把所有旧块困在确认循环。块不携带 `route.stages` 属于已知有损，**不因缺阶段而重建路线或重新确认技能树**；route 为 on 但阶段缺失时，按技能地图顺序选下一技能并说明「路线阶段未随块保存」。
-- 「继续学习」但既无状态文件也无粘贴块：请用户粘贴 `LEARNING_STATE/v1` 块或给出学习目标；**不凭对话历史推断进度，不自动进入诊断**。
+- 「继续学习」但既无状态文件也无粘贴块：请用户粘贴状态块或给出学习目标；**不凭对话历史推断进度，不自动进入诊断**。
 - `capabilities` 恢复后重新探测；文件能力缺失时把 `persistence:file` 降为 `paste` 并说明，不空称已持久化。
 - `schema_version` 主版本不兼容 → 要求用户重新生成。
 - 恢复后先复述一句：「上次在 X，下一步 Y，继续？」此条只做陈述；教学问题放在用户确认后的下一条消息，**不在同一消息里再追问一个问题**。
@@ -237,12 +232,12 @@ END_LEARNING_STATE
 | diagnostic | goal、materials、skills、project.target_level | `diagnostic`、初始 `skills`（含 `target` / `acceptance` / `parent`）、`route.source/confirmed/tree_confirmed`（草案标记：初始 `false`；确认技能树写 `tree_confirmed=true`，`confirmed` 仅在无阶段草案或草案一并确认时为 `true`）、`position.current_skill/current_step/next_action/status/updated`、`materials` 条目 |
 | teaching-core | position、skills、route、session、project | `skills` 的 level/target/evidence/gaps、`project.target_level`、`position.current_skill/current_step/status/next_action/updated`、`session.next_review`、`session.last_summary`；**不写** `route.stages`、`assessment.history`、`interview.last` |
 | route-materials（P2） | goal、skills、route、position、materials | `route.source/confirmed/stages`、`position.current_stage/current_stage_name`、`materials`、`skills[].materials`；`route.tree_confirmed` 仅在字段缺失时按当时的 `confirmed` 补写一次，之后不改；用户确认阶段草案只写 `confirmed=true`、不写 `route.current_stage`、不改等级、证据、诊断或 config |
-| assessment（P3） | skills、gaps、route、session | `assessment.history`、`session.next_review`（含覆盖）、重置归档（仅 `file` 模式，由 persistence 执行）；等级变更交 teaching-core |
-| interview（P3） | project、skills、gaps、position、session | 仅 `interview.last`；逐技能表现作为**候选证据**交 teaching-core 判定并写入 `skills[].evidence`（note 标注表达表现，不新增 `articulation` 证据类型）；不直接写 evidence/level、不写 assessment.history |
+| assessment（P3） | skills、gaps、route、session | `assessment.history`、`session.next_review`（含覆盖）、重置归档（仅 `file` 模式，按本文件执行）；等级变更按 references/teaching-core.md |
+| interview（P3） | project、skills、gaps、position、session | 仅 `interview.last`；逐技能表现作为**候选证据**按 references/teaching-core.md 判定并写入 `skills[].evidence`（note 标注表达表现，不新增 `articulation` 证据类型）；不直接写 evidence/level、不写 assessment.history |
 
 面试报告获用户同意后只并入**当前状态**：`persistence: off` 时仍不得自动写文件或出块，也不等同于用户说了「保存状态」；只有实际写出块或写入 `state.md` 后，才能说这次结果可跨会话恢复。
 
-**新建项目**：`persistence: file` 时由 persistence 初始化 `projects/<id>/state.md` 骨架（`project` / `config` / `capabilities` 空位），diagnostic 再补 `diagnostic` / `skills` / 锚点；`paste` / `off` 时只在会话内建立同样的骨架，不创建文件、不写归档。
+**新建项目**：`persistence: file` 时按本文件初始化 `projects/<id>/state.md` 骨架（`project` / `config` / `capabilities` 空位），再按 references/diagnostic.md 补 `diagnostic` / `skills` / 锚点；`paste` / `off` 时只在会话内建立同样的骨架，不创建文件、不写归档。
 
 **目标变化重置**：用户的新目标与 `project.goal` 不同时，默认**新建项目**（新 `project.id`），旧项目原样保留。用户坚持在原项目重置时：
 

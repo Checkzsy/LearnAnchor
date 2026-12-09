@@ -1,16 +1,11 @@
----
-name: route-materials
-description: 路线与资料管理。当用户要求制定、规划或重排路线，管理、加入或查看资料，或开启路线/资料模块时使用。两个开关独立、默认关闭；路线只组织技能，资料只作学习内容。
----
-
 # 路线与资料
 
 ## 路线
 
 - 开关：`config.route: on|off`，默认 `off`。触发：「制定路线」「规划路线」「重新规划路线」「按路线走」「开启路线 / 关闭路线」。
 - `off` 时不主动规划或推进阶段；用户主动要求时，先问「要本次制定或使用路线吗？这不改变开关」，同意后单次执行，保持 `off`。只有明确的开启命令才改开关。
-- 无资料也可规划；读取目标与技能地图，无地图时先交 diagnostic 按诊断开关建立地图，不凭空编造掌握程度。没有项目时先问学习目标；用户不愿建项目就说明无法生成阶段，不凭空建地图。
-- 生成 3–6 个阶段，写入可选的 `route.stages[]`；字段缺失的默认值见 persistence。
+- 无资料也可规划；读取目标与技能地图，无地图时先按 references/diagnostic.md 的诊断开关建立地图，不凭空编造掌握程度。没有项目时先问学习目标；用户不愿建项目就说明无法生成阶段，不凭空建地图。
+- 生成 3–6 个阶段，写入可选的 `route.stages[]`；字段缺失的默认值见 references/persistence.md。
 
 | 字段 | 含义 |
 |---|---|
@@ -29,7 +24,7 @@ description: 路线与资料管理。当用户要求制定、规划或重排路�
 - `position.current_stage` / `position.current_stage_name` 是当前阶段的唯一写入口；旧 `route.current_stage` / `route.current_stage_name` 只在对应字段为空时读取一次并迁移，之后不再写；阶段名仅用于显示，不能代替阶段表。
 - 会话结束只按证据更新阶段 `status` 和当前阶段指针；不能自动重排、增删或重写阶段。显式重规划才可修改结构，并重新确认。
 - 用户主动跳过阶段才标 `skipped`，不算完成、不补造证据。
-- 目标变化交 persistence「目标变化重置」：重建整个 `route`，不把旧阶段套到新目标。
+- 目标变化按 references/persistence.md「目标变化重置」：重建整个 `route`，不把旧阶段套到新目标。
 
 ## 资料
 
@@ -37,7 +32,7 @@ description: 路线与资料管理。当用户要求制定、规划或重排路�
 - `on` 时登记用户给出的文件、链接或书名并索引覆盖技能；没有读取内容的能力时只登记用户提供的信息，明说尚未读取，不假装已抓取。
 - `off` 时不主动索引；主动管理请求先问「要本次管理资料吗？这不改变开关」，同意后单次执行，保持 `off`。diagnostic 保留用户资料最小引用的 P1 规则照常适用。
 - 没有项目时先问学习目标并建项目再登记；用户不愿建项目时只保留本次会话内的清单，并说明未落盘。
-- 数据为可选的 `materials[]`，在 P1 最小引用上补字段，缺失默认值见 persistence。
+- 数据为可选的 `materials[]`，在 P1 最小引用上补字段，缺失默认值见 references/persistence.md。
 
 | 字段 | 含义 |
 |---|---|
@@ -63,6 +58,6 @@ description: 路线与资料管理。当用户要求制定、规划或重排路�
 | route | project、skills、route、position、session | `route.stages/source/confirmed`（`route.tree_confirmed` 仅在字段缺失时按当时 `confirmed` 补写一次）、`position.current_stage/current_stage_name`；**不写** `route.current_stage*` |
 | materials | project、skills、materials | `materials`、`skills[].materials` |
 
-- config 修改交入口 / persistence；本模块不改诊断状态、不写 assessment 或 interview。
-- 增量交 persistence 保存，沿用 `file / paste / off` 语义；关闭后保留已有数据。
+- config 修改按 SKILL.md 或 references/persistence.md；本文件不改诊断状态、不写 assessment 或 interview。
+- 增量按 references/persistence.md 保存，沿用 `file / paste / off` 语义；关闭后保留已有数据。
 - 粘贴块只带当前阶段名（不反推阶段 id）、资料 id 与数量及 P1 最小引用；完整阶段、覆盖索引等不能靠摘要恢复。只凭摘要恢复时不重建缺失的阶段表，需要时请用户提供完整 `state.md` 或重新规划。

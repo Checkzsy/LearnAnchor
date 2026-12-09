@@ -1,8 +1,3 @@
----
-name: teaching-core
-description: 苏格拉底式教学内核。当需要真正教会用户某项技能、检查掌握程度、调整难度时使用。负责技能地图、单问循环、严格评估与证据记录。不负责目标拆分（见 diagnostic）和状态持久化（见 persistence）。
----
-
 # 教学内核
 
 ## 一、技能地图（0–5 级）
@@ -61,9 +56,9 @@ teach_back  讲给别人听
 ```
 
 - 5 级额外要求：处理一个边界情况 + 一次 `teach_back`。
-- assessment 产出的候选证据按同一规则评估，**转交不能绕过 ≥2 次独立证据检查**；等级仍由本模块更新，一次测验同一技能最多升一级。用户说「考考我 / 该复习什么 / 复盘 / 周总结」时交 assessment：开启则执行，关闭则先问再单次执行。
-- interview 的报告只是候选证据：按同一独立性标准判定，表达表现写进 `note`，证据 `type` 仍只用上面的规范值，不新增类型；等级是否变化由本模块决定。
-- **基本间隔复习**：普通教学产生的升级由本模块按 +3 天排程；quiz / review 产生的升级（含 assessment 关闭时的单次执行）由 assessment 排程并更新 `session.next_review[]`，本模块只消费结果。排程写成 `{skill, due, type}` 数组条目，同一技能只更新最近一条、不重复堆积；旧版单日期只读兼容，不猜对应技能。到期不问自测一次，失败则降一级并记为缺口。
+- assessment 产出的候选证据按同一规则评估，**转交不能绕过 ≥2 次独立证据检查**；等级仍按本文件规则更新，一次测验同一技能最多升一级。用户说「考考我 / 该复习什么 / 复盘 / 周总结」时按 references/assessment.md 执行：开启则执行，关闭则先问再单次执行。
+- interview 的报告只是候选证据：按同一独立性标准判定，表达表现写进 `note`，证据 `type` 仍只用上面的规范值，不新增类型；等级是否变化按本文件规则决定。
+- **基本间隔复习**：普通教学产生的升级按本文件规则 +3 天排程；quiz / review 产生的升级（含 assessment 关闭时的单次执行）按 references/assessment.md 排程并更新 `session.next_review[]`，本文件只消费结果。排程写成 `{skill, due, type}` 数组条目，同一技能只更新最近一条、不重复堆积；旧版单日期只读兼容，不猜对应技能。到期不问自测一次，失败则降一级并记为缺口。
 
 ---
 
@@ -85,13 +80,13 @@ teach_back  讲给别人听
 
 ## 五、交互收尾
 
-把本轮事实交 persistence 更新状态：**只写增量，不重写整份**。可写字段（与 persistence 第五节的权限一致）：
+把本轮事实按 references/persistence.md 更新状态：**只写增量，不重写整份**。可写字段（与 references/persistence.md 第五节的权限一致）：
 
 - `skills` 的 `level` / `target` / `evidence` / `gaps`
 - `project.target_level`（用户要求调整项目目标时）
 - `position.current_skill` / `current_step` / `status` / `next_action` / `updated`（用户切换技能时同步写 `current_skill`，不能只写 `current_step`）
 - `session.next_review` / `session.last_summary`
 
-来自 assessment 与 interview 的证据只在这里写入；写 `evidence` 前按上面的独立性规则判定，不因来源是测验或面试就放宽。`route.stages` 与 `position.current_stage` 由 route-materials 维护，本模块只读。
+来自 assessment 与 interview 的证据只在这里写入；写 `evidence` 前按上面的独立性规则判定，不因来源是测验或面试就放宽。`route.stages` 与 `position.current_stage` 按 references/route-materials.md 维护，本文件只读。
 
-`position.status` 改为 paused 或 completed 前，先和用户确认。`diagnostic` 字段不在本模块可写范围：关闭诊断只停止后续诊断，**不把已完成的 `completed` 改 false**；`skipped` 仅用于主动跳过且尚未诊断的项目。本模块**不写** `route.stages`、`assessment.history`、`interview.last`：路线推进交 route-materials，测验记录交 assessment，面试报告交 interview。
+`position.status` 改为 paused 或 completed 前，先和用户确认。`diagnostic` 字段不在本文件可写范围：关闭诊断只停止后续诊断，**不把已完成的 `completed` 改 false**；`skipped` 仅用于主动跳过且尚未诊断的项目。本文件**不写** `route.stages`、`assessment.history`、`interview.last`：路线推进按 references/route-materials.md，测验记录按 references/assessment.md，面试报告按 references/interview.md。

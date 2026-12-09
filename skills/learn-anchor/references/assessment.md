@@ -1,8 +1,3 @@
----
-name: assessment
-description: 测验、间隔复习与复盘。当用户说「考考我」「出题」「测验」「复习」「该复习什么」「复盘」「周总结」或开启测验时使用。默认关闭；只产出事实与证据，技能等级仍由 teaching-core 按原规则更新。
----
-
 # 测验、复习与复盘
 
 ## 触发与开关
@@ -22,7 +17,7 @@ description: 测验、间隔复习与复盘。当用户说「考考我」「出�
 - 默认从当前技能开始；范围不清楚先确认范围。由易到难，**一次一题，题后不附答案或提示**。
 - 用户作答后给「对的是 X；还缺 Y；下一步试 Z」，再决定是否继续；同一问题的重答不算独立证据。
 - 评分只产出候选证据，沿用 `recall / apply / explain / transfer / teach_back`；每条带真实任务、作答、有无提示的 note 与 date。
-- 把候选证据交 teaching-core 写入 `skills[].evidence` 并决定等级；升级仍需 ≥2 次独立证据，其中至少一次 recall 或 apply；5 级还要边界情况与 teach_back。
+- 把候选证据按 references/teaching-core.md 写入 `skills[].evidence` 并决定等级；升级仍需 ≥2 次独立证据，其中至少一次 recall 或 apply；5 级还要边界情况与 teach_back。
 - 一次测验里同一技能最多升一级，不能把多道题拆成多次测验连升两级；证据不足就不升级。
 - 跳过记 `skipped`，只记录缺口，不算通过、不生成正向掌握证据。
 
@@ -31,7 +26,7 @@ description: 测验、间隔复习与复盘。当用户说「考考我」「出�
 - `session.next_review[]` 存 `{skill, due, type}`，默认空列表；type 使用 P1 证据类型，默认 `recall`。
 - 保留 teaching-core 的基本规则：升级后默认 +3 天安排无提示自测；到期失败由 teaching-core 降一级（最低 0）并记录缺口，不因缺旧证据而降级。
 - 「该复习什么」只列 `due <= 当天` 的到期项，按到期时间排序，最多 5 条；超过 5 条时说明还有未列出项，不声称已列全；没有到期项就如实说明，不把未来计划当到期。
-- 「复习」按最早到期项逐一无提示出题；用户明确指定地图内已学技能时可复习该项。一次一题，结果交 teaching-core 处理。
+- 「复习」按最早到期项逐一无提示出题；用户明确指定地图内已学技能时可复习该项。一次一题，结果按 references/teaching-core.md 处理。
 - 完成后仅更新该技能的待复习项，默认再约 +3 天；保留其他技能及未来安排，不用一次复习覆盖整张计划。
 - 旧 P1 的 `session.next_review` 单日期仍可读取；没有技能关联时先询问复习哪项，不从当前技能或证据日期猜关联。不把它强行改写成数组，新排程只写数组条目。
 
@@ -48,9 +43,9 @@ description: 测验、间隔复习与复盘。当用户说「考考我」「出�
 
 ## 状态与读写边界
 
-- 本模块只写 `assessment.history[]` 和 `session.next_review`；不直接修改技能等级、route、diagnostic 或 interview。本模块 quiz / review 产生的升级由本模块按 +3 天排程（含开关 off 的单次执行），teaching-core 只消费结果；普通教学产生的升级仍由 teaching-core 排程。
+- 本文件只写 `assessment.history[]` 和 `session.next_review`；不直接修改技能等级、route、diagnostic 或 interview。本文件 quiz / review 产生的升级由本文件按 +3 天排程（含开关 off 的单次执行），references/teaching-core.md 只消费结果；普通教学产生的升级仍按 references/teaching-core.md 排程。
 - history 每条为 `{date, skill, type, result, note}`；`type=quiz|review|recap` 表示动作，不是证据类型；`result=pass|partial|fail|skipped`，无法判定时为空。
 - 一道题 / 一次复盘对应一条事实记录；note 记录实际任务与表现，复盘可省 skill，不能把历史摘要冒充掌握证据。
-- 保留最近 20 条 history；更早记录在 `file` 模式交 persistence 归档。`paste / off` 不创建归档，淘汰前说明历史不会随状态保留，需要时展示供用户自行复制。
-- 所有新字段可省略，缺失默认见 persistence；旧项目不因没有 assessment 记录而重新诊断。
+- 保留最近 20 条 history；更早记录在 `file` 模式按 references/persistence.md 归档。`paste / off` 不创建归档，淘汰前说明历史不会随状态保留，需要时展示供用户自行复制。
+- 所有新字段可省略，缺失默认见 references/persistence.md；旧项目不因没有 assessment 记录而重新诊断。
 - 粘贴块不带 history，只投影最多 3 条到期复习；超过 3 条时出块同时说明其余到期项未写入，恢复后不重建丢失的历史或未来排程。

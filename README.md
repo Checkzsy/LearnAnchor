@@ -7,7 +7,7 @@
 
 许可与来源说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-核心原则：**协议 > 代码**。系统本体是若干份 SKILL.md，任何 Agent 都能消费；代码只是可选适配器。
+核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
 ---
 
@@ -15,13 +15,15 @@
 
 | 环境 | 做法 |
 |---|---|
-| 支持 skills 的 Agent（Claude Code 等） | 把 `skills/` 下的目录拷进 agent 的 skills 文件夹 |
-| 有文件系统但不支持 skills | 在项目的 `CLAUDE.md` / `AGENTS.md` 里指向 `skills/learning-system/SKILL.md`，并允许读取其余模块 |
+| 支持 skills 的 Agent（Claude Code 等） | 用一个技能目录 `skills/learn-anchor/`（入口 + 6 个 references），用安装脚本装入 |
+| 有文件系统但不支持 skills | 在项目的 `CLAUDE.md` / `AGENTS.md` 里指向 `skills/learn-anchor/SKILL.md`，并允许它读取同目录 `references/` |
 | 纯聊天框 | 把 `chat/core-prompt.md` 整段贴进系统提示或首条消息 |
+
+**为什么只有一个技能**：技能靠 description 竞争触发，装 7 个独立技能时，模块可能被直接调用而跳过入口（能力探测、状态恢复、开关检查），也更容易和别人的同名技能（`interview`、`assessment`、`diagnostic`）撞车。单入口让模型只有一条路径进来，模块正文按需读取，常驻上下文反而更小。代价是必须先读 `references/` 才能执行对应模块——入口里的加载闸门就是为此设的。
 
 ## 可选：Claude Code 斜杠命令
 
-`adapters/claude-code/commands/` 下有 10 个轻量包装。它们统一转交 `learning-system` 入口处理对应触发短语，规则全部来自 `skills/`，所以**命令和 skills 必须一起安装**。只拷命令时，命令会回答找不到入口规则——按下面把 `skills/` 补上即可。
+`adapters/claude-code/commands/` 下有 10 个轻量包装。它们统一转交 `learn-anchor` 入口处理对应触发短语，规则全部来自 `skills/`，所以**命令和技能必须一起安装**。只拷命令时，命令会回答找不到入口规则——按下面把 `skills/` 补上即可。
 
 | 命令 | 参数 | 等价短语 | 示例 |
 |---|---|---|---|
@@ -43,46 +45,33 @@
 | 当前项目 | `<项目>/.claude/skills/` | `<项目>/.claude/commands/` |
 | 所有项目（用户级） | `~/.claude/skills/` | `~/.claude/commands/` |
 
-PowerShell（把 `$learnAnchorRoot` 改成你的仓库路径，支持含空格路径；项目级在目标项目根目录执行）：
+**推荐：用安装脚本**（自动检测同名命令、备份旧版本、安装后校验；加 `-DryRun` / `--dry-run` 只预览不写入）
 
 ```powershell
-$learnAnchorRoot = "E:\Project\LearnAnchor"
-
-# 当前项目：先建目录，再同时拷 skills 与命令
-New-Item -ItemType Directory -Force ".claude\skills", ".claude\commands" | Out-Null
-Copy-Item (Join-Path $learnAnchorRoot "skills\*") ".claude\skills\" -Recurse -Force
-Copy-Item (Join-Path $learnAnchorRoot "adapters\claude-code\commands\*.md") ".claude\commands\" -Force
-
-# 所有项目（用户级）
-$userClaude = Join-Path $HOME ".claude"
-New-Item -ItemType Directory -Force (Join-Path $userClaude "skills"), (Join-Path $userClaude "commands") | Out-Null
-Copy-Item (Join-Path $learnAnchorRoot "skills\*") (Join-Path $userClaude "skills") -Recurse -Force
-Copy-Item (Join-Path $learnAnchorRoot "adapters\claude-code\commands\*.md") (Join-Path $userClaude "commands") -Force
+# Windows：在 LearnAnchor 仓库根目录执行
+.\adapters\install\install.ps1 -Scope project      # 装到当前项目
+.\adapters\install\install.ps1 -Scope user         # 装到所有项目（用户级）
 ```
-
-macOS / Linux（把 `learn_anchor_root` 改成你的仓库路径，支持含空格路径）：
 
 ```bash
-learn_anchor_root="/path/to/LearnAnchor"
-
-# 当前项目（在目标项目根目录执行）
-mkdir -p ".claude/skills" ".claude/commands"
-cp -R "$learn_anchor_root/skills/"* ".claude/skills/"
-cp "$learn_anchor_root/adapters/claude-code/commands/"*.md ".claude/commands/"
-
-# 所有项目（用户级）
-mkdir -p "$HOME/.claude/skills" "$HOME/.claude/commands"
-cp -R "$learn_anchor_root/skills/"* "$HOME/.claude/skills/"
-cp "$learn_anchor_root/adapters/claude-code/commands/"*.md "$HOME/.claude/commands/"
+# macOS / Linux
+bash adapters/install/install.sh --scope project
+bash adapters/install/install.sh --scope user
 ```
+
+脚本行为：目标已有 `learn-anchor` 时先备份为 `.bak-<时间戳>` 再装；同名命令内容不同默认跳过，`-Force` / `--force` 才覆盖；装项目级时会检查用户级是否也有同名技能并警告。
+
+**手动安装**：把整个 `skills/learn-anchor/` 目录（含 `references/`）拷进 `.claude/skills/`，再把 10 个命令文件拷进 `.claude/commands/`。不要只拷 `SKILL.md`，也不要把仓库根目录整个拷进去——多一层目录，技能不会被扫描到。
+
+**加载优先级**：企业 > 用户（`~/.claude`）> 项目（`<项目>/.claude`）。同一技能两处都装时，实际加载用户级那份；升级后行为没变，先检查是不是被旧版本遮蔽了。
 
 **验证**：重启会话后输入 `/` 能看到 `learn`、`resume` 等命令；`/learn 数据分析` 与「教我 数据分析」行为一致。
 
-**行为约定**：命令只通过 `learning-system` 入口注入触发短语，开关、诊断、恢复、一次性授权与自然语言完全一致；模块关闭时同样先问再单次执行、保持 `off`。命令文件带 `disable-model-invocation: true`，用于避免被模型自动触发（旧版宿主可能忽略该字段，此时仍以手动输入为准）。
+**行为约定**：命令只通过 `learn-anchor` 入口注入触发短语，开关、诊断、恢复、一次性授权与自然语言完全一致；模块关闭时同样先问再单次执行、保持 `off`。命令文件带 `disable-model-invocation: true`，用于避免被模型自动触发（旧版宿主可能忽略该字段，此时仍以手动输入为准）。
 
-**注意**：两层都装时同名条目可能冲突，以宿主实际加载结果为准；改一层不会自动同步另一层，出现重复就删掉不用的那份。`/review` 可能与宿主或插件自带命令重名——重名时删掉该文件，直接说「该复习什么」或「复习 `<技能>`」即可。
+**注意**：两层都装时以用户级为准，改一层不会同步另一层，出现重复就删掉不用的那份。`/review`、`/save`、`/progress` 可能与插件自带命令重名——同名时命令不可达，删掉冲突文件或直接说对应触发短语即可。命令名与技能名重名时技能优先（本次已把技能合并为 `learn-anchor`，不再与 `/interview` 等命令冲突）。
 
-**卸载**：只删本次装入的 10 个命令文件（`learn.md`、`resume.md`、`save.md`、`progress.md`、`quiz.md`、`review.md`、`reflect.md`、`route.md`、`materials.md`、`interview.md`）和 7 个技能目录（`learning-system`、`teaching-core`、`diagnostic`、`persistence`、`route-materials`、`assessment`、`interview`）——项目级在 `.claude/commands/` 与 `.claude/skills/`，用户级在 `~/.claude/commands/` 与 `~/.claude/skills/`（Windows 为 `$HOME\.claude\...`）。不要清空整个目录，里面可能有其他技能。
+**卸载**：删掉技能目录 `learn-anchor`（项目级 `.claude/skills/learn-anchor`，用户级 `~/.claude/skills/learn-anchor`）和本次装入的 10 个命令文件（`learn.md`、`resume.md`、`save.md`、`progress.md`、`quiz.md`、`review.md`、`reflect.md`、`route.md`、`materials.md`、`interview.md`）。旧版装入的 7 个技能目录（`learning-system`、`teaching-core`、`diagnostic`、`persistence`、`route-materials`、`assessment`、`interview`）如还在，一并删掉，否则会与单入口包重复触发。不要清空整个目录，里面可能有其他技能。
 
 **其他宿主**：支持自定义 prompt/command 的（Cursor、Windsurf 等）按同样方式做一行包装；纯聊天框不需要命令，直接说触发短语。
 
@@ -96,14 +85,17 @@ LearnAnchor/
 ├── .gitignore
 ├── THIRD_PARTY_NOTICES.md          # 上游来源与许可声明
 ├── skills/
-│   ├── learning-system/SKILL.md    # 入口：意图识别 / 模式路由 / 开关 / 能力声明
-│   ├── teaching-core/SKILL.md      # 内核：技能地图 / 单问循环 / 证据评估
-│   ├── diagnostic/SKILL.md         # 诊断：拆技能树 / 摸底 / 起点建议
-│   ├── persistence/SKILL.md        # 状态协议：state.md / save state / resume
-│   ├── route-materials/SKILL.md    # 路线：阶段规划 / 资料登记与引用
-│   ├── assessment/SKILL.md         # 评估：测验 / 复习 / 复盘
-│   └── interview/SKILL.md          # 面试：结构化问答评估
+│   └── learn-anchor/
+│       ├── SKILL.md                # 唯一入口：意图识别 / 路由 / 开关 / 加载闸门
+│       └── references/             # 按需读取的模块正文
+│           ├── teaching-core.md    # 技能地图 / 单问循环 / 证据评估
+│           ├── diagnostic.md       # 拆技能树 / 摸底 / 起点建议
+│           ├── persistence.md      # 状态协议：state.md / save state / resume
+│           ├── route-materials.md  # 路线：阶段规划 / 资料登记与引用
+│           ├── assessment.md       # 评估：测验 / 复习 / 复盘
+│           └── interview.md        # 面试：结构化问答评估
 ├── adapters/
+│   ├── install/                    # 安装脚本（冲突检测 / 旧版备份 / 校验）
 │   └── claude-code/commands/       # 可选斜杠命令包装，仅注入触发短语
 ├── chat/
 │   └── core-prompt.md              # 纯聊天框合并版（粘贴即用）
@@ -111,7 +103,7 @@ LearnAnchor/
     └── <id>/state.md               # 当前项目的权威状态
 ```
 
-`templates/` 等规划目录尚未创建；`adapters/claude-code/commands/` 已提供可选斜杠包装，删掉不影响核心。
+`templates/` 等规划目录尚未创建；`adapters/` 下的安装脚本与命令删掉都不影响核心协议。
 
 ---
 
@@ -188,7 +180,7 @@ LearnAnchor/
 
 ## 状态：一份协议，两种载体
 
-`file` 模式下 `state.md` 是权威源；`paste` 模式下会话内状态与粘贴块是载体，`off` 只保留会话内状态。`LEARNING_STATE/v1` 块是**同一协议的有损投影**：以一页为目标，但不为凑一页删必要状态；证据保留每条 `type`、简短 `note` 和 `date`，新增内容只投影摘要（当前阶段名、到期复习最多 3 条并说明未写入项、资料 id 与数量、最近一次面试评级），`project.created/updated` 不保留。字段映射、默认值和损失清单见 `skills/persistence/SKILL.md`。缺失字段一律按默认值补齐，不猜；`route.confirmed` 缺省为 `false`，草案不会被当成权威路线，有资料也不自动变成 `true`，只有用户确认技能树、并在存在 `stages[]` 时也确认了阶段草案后才写 `true`；`route.tree_confirmed` 记录技能树与起点是否已确认，缺失时按 `route.confirmed` 取值。
+`file` 模式下 `state.md` 是权威源；`paste` 模式下会话内状态与粘贴块是载体，`off` 只保留会话内状态。`LEARNING_STATE/v1` 块是**同一协议的有损投影**：以一页为目标，但不为凑一页删必要状态；证据保留每条 `type`、简短 `note` 和 `date`，新增内容只投影摘要（当前阶段名、到期复习最多 3 条并说明未写入项、资料 id 与数量、最近一次面试评级），`project.created/updated` 不保留。字段映射、默认值和损失清单见 `skills/learn-anchor/references/persistence.md`。缺失字段一律按默认值补齐，不猜；`route.confirmed` 缺省为 `false`，草案不会被当成权威路线，有资料也不自动变成 `true`，只有用户确认技能树、并在存在 `stages[]` 时也确认了阶段草案后才写 `true`；`route.tree_confirmed` 记录技能树与起点是否已确认，缺失时按 `route.confirmed` 取值。
 
 ---
 
@@ -213,5 +205,7 @@ P1–P3 协议文档与模块均已完成，四个可选模块默认关闭；`st
 - [x] P3 测验 / 复习 / 复盘（`assessment`）
 - [x] P3 结构化面试评估（`interview`）
 - [x] Claude Code 可选斜杠命令包装（10 条）
+- [x] 单入口技能包（7 技能合并为 `learn-anchor` + `references/`，模块必读闸门）
+- [x] 安装脚本（同名冲突检测、旧版备份、用户级遮蔽警告、DryRun）
 
 **可选后续**（不在当前纯协议范围内）：`templates/` 项目脚手架、自动化状态互转脚本、更多 Agent 宿主适配器。
