@@ -2,21 +2,15 @@
 
 版本号写在 `skills/learn-anchor/VERSION`，安装器会读取并打印；状态数据另有独立的 `schema_version`（当前为 `1`），两者不混用。
 
-## 0.3.0 — 2026-12-09
+项目仍在迭代，尚未正式发版；下面是当前版本的能力概览。
 
-- **单入口重构**：7 个独立技能合并为 `skills/learn-anchor/SKILL.md` + 6 份 `references/`。模块不再各自参与触发竞争，也不会与 `interview`、`assessment` 等同名技能撞车。
-- 入口新增**模块加载闸门**与 references 路径解析：执行模块前必须读取对应文件，读不到就降级，不凭记忆伪造规则。
-- 新增 `adapters/install/install.ps1`、`install.sh`：同名技能备份、命令冲突跳过、用户级遮蔽警告、`DryRun`、装后校验、版本显示。
-- 新增 `AGENTS.md` 与 `docs/install.md`：面向任意 Agent 的安装契约、分宿主接入步骤、验证与排错。
-- 新增状态迁移章节与系统版本标识（本版本起）。
+## 0.3.0（当前开发版）
 
-## 0.2.0 — 2026-12-09
-
-- 新增可选模块：路线与资料（`route` / `materials`）、测验复习复盘（`assessment`）、模拟面试（`interview`），默认关闭。
-- 新增 10 条 Claude Code 斜杠命令包装。
-- 状态字段扩展：`route.stages[]`、`materials[]`、`session.next_review[]`、`assessment.history`、`interview.last`，均为可选，旧状态继续可读。
-- 状态规则补充：`route.tree_confirmed` 区分「技能树未确认」与「仅阶段草案未确认」（缺失时回退 `route.confirmed`）。
-
-## 0.1.0 — 2026-12-09
-
-- 首个可用版本：入口编排、教学内核、诊断定位、状态持久化（`file` / `paste` / `off`）、纯聊天合并提示词。
+- **学习内核**：诊断定位（4–10 个子技能、0–5 级技能地图）、单问循环、证据化评级（至少两次独立证据，讲解过不算升级，5 级需 `teach_back` 与边界情况）。
+- **状态持久化**：`state.md` 三区块（CORE / OPTIONAL / SESSION）与 `LEARNING_STATE/v1` 粘贴块共用一套字段；支持 `file` / `paste` / `off` 三种模式，没有写文件能力时不谎称已保存。
+- **入口编排**：触发优先级（显式命令 > 本会话已开始的流程 > 明确意图 > 默认陪学）、意图保护、开关热切换、模块加载闸门（执行模块前必须读取对应 `references/`）。
+- **可选模块**（默认关闭）：路线与资料、测验 / 复习 / 复盘、结构化面试；关闭时的主动请求先问再单次执行，不静默改开关。
+- **单入口技能包**：`skills/learn-anchor/SKILL.md` + 6 份 `references/`，模块正文按需读取，避免与 `interview`、`assessment` 等同名技能撞车。
+- **安装与分发**：`adapters/install/install.ps1`、`install.sh`（同名冲突检测、同名目录备份、用户级遮蔽警告、`DryRun`、装后校验、版本显示）；10 条 Claude Code 斜杠命令；`AGENTS.md` 与 `docs/install.md` 面向任意 Agent 的安装契约。
+- **纯聊天版**：`chat/core-prompt.md` 粘贴即用，覆盖全部模块。
+- **版本与状态迁移**：系统版本标识 `VERSION`，状态格式 `schema_version`，跨主版本迁移规则见 `references/persistence.md` 第九节。

@@ -104,7 +104,7 @@ alwaysApply: true
 ## 装完怎么验证
 
 1. **文件齐**：目标下存在 `skills/learn-anchor/SKILL.md` 和 6 个 `references/*.md`（persistence、teaching-core、diagnostic、route-materials、assessment、interview）。
-2. **入口唯一**：目标里没有旧的 7 个技能目录（`learning-system`、`teaching-core`、`diagnostic`、`persistence`、`route-materials`、`assessment`、`interview`）；有就删掉，避免重复触发。
+2. **入口唯一**：目标里只有一个 LearnAnchor 技能目录 `learn-anchor`，没有多套一层（如 `.claude/skills/LearnAnchor/skills/...`）。
 3. **默认开关**：问 Agent「现在默认开了哪些模块」，正确回答是 persistence 开、diagnostic 开，路线 / 资料 / 测验 / 面试关。
 4. **行为抽查**：说「教我 SQL 索引」。应该先确认意图（快速讲清楚还是系统学）或开始 3–5 题诊断、一次只问一题；不应直接甩一大段课，也不应声称已保存进度。
 
@@ -112,10 +112,10 @@ alwaysApply: true
 
 ## 升级与卸载
 
-- **升级**：重新跑安装脚本，输出会显示 `旧版本 -> 新版本`，旧技能目录备份为 `learn-anchor.bak-<时间戳>`；方式 B 重新复制整个 `skills/learn-anchor`（含 `VERSION`）覆盖即可，宿主指针句不用改。回滚：删掉新版目录，把备份改回 `learn-anchor`。
-- **版本在哪**：技能目录里的 `VERSION`（仓库内为 `skills/learn-anchor/VERSION`）；变更见仓库根 `CHANGELOG.md`。升级前可先 `-DryRun` / `--dry-run` 看版本与将写入的项。
-- **要不要迁移状态**：只有状态字段的 `schema_version` 主版本变化才需要；纯系统升级不动已有 `state.md`。迁移规则见 `skills/learn-anchor/references/persistence.md` 第九节，默认不自动迁移。
-- **卸载（Claude Code）**：删掉 `skills/learn-anchor` 与那 10 个命令文件；旧备份 `learn-anchor.bak-*` 一并删。不要清空整个 `.claude/`，里面可能有别的技能。
+- **更新**：在更新后的仓库根目录重新跑安装脚本，输出会显示安装前后的版本；已有 `learn-anchor` 会先备份为 `learn-anchor.bak-<时间戳>`。方式 B 重新复制整个 `skills/learn-anchor`（含 `VERSION`）覆盖即可，宿主指针句不用改。
+- **版本在哪**：技能目录里的 `VERSION`（仓库内为 `skills/learn-anchor/VERSION`）；能力概览见仓库根 `CHANGELOG.md`。安装前可先 `-DryRun` / `--dry-run` 看版本与将写入的项。
+- **要不要迁移状态**：只有状态字段的 `schema_version` 主版本变化才需要；更新系统本身不动已有 `state.md`。迁移规则见 `skills/learn-anchor/references/persistence.md` 第九节，目前不自动迁移。
+- **卸载（Claude Code）**：删掉 `skills/learn-anchor` 与那 10 个命令文件；`learn-anchor.bak-*` 备份目录一并删。不要清空整个 `.claude/`，里面可能有别的技能。
 - **卸载（方式 B）**：删掉复制过去的 `skills/learn-anchor`，并从宿主指令文件里移除指针段。
 - 卸载不影响已有学习状态：`projects/<项目>/state.md` 是用户数据，按需保留。
 
@@ -126,7 +126,7 @@ alwaysApply: true
 | 输入 `/` 看不到命令 | 未重启会话 / 装错目录 | 确认 `.claude/commands/*.md` 存在，重启 |
 | 命令回复「找不到入口规则」 | 只装了命令没装技能 | 补装 `skills/learn-anchor/` |
 | 技能不触发 | 目录多套了一层（如 `.claude/skills/LearnAnchor/skills/...`） | 保证 `SKILL.md` 直接在 `.claude/skills/learn-anchor/` 下 |
-| 行为像旧版 | 旧 7 个技能还在，或用户级旧版遮蔽项目级新版 | 删旧目录；只保留一处安装 |
+| 行为与预期不符 | 装到了另一层（用户级遮蔽项目级），或没重启会话 | 只保留一处安装，重启后问「版本」核对 |
 | 换了项目就失效 | 装的是项目级 | 改装用户级，或在新项目重复安装 |
 | 说已保存但重启后没有 | 宿主无写文件能力 | 让系统输出 `LEARNING_STATE/v1` 块，下次贴回 |
 

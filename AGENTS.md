@@ -10,7 +10,7 @@ skills/learn-anchor/VERSION           system version, also copied into installed
 skills/learn-anchor/references/       persistence, teaching-core, diagnostic,
                                       route-materials, assessment, interview
 chat/core-prompt.md                   standalone merged prompt for plain chat
-CHANGELOG.md                          user-visible version history
+CHANGELOG.md                          current capability overview
 adapters/claude-code/commands/        10 optional slash-command wrappers
 adapters/install/                     install.ps1 / install.sh
 docs/install.md                       per-host install steps and verification
@@ -58,7 +58,7 @@ Host instruction files: `AGENTS.md` (Codex and compatible CLIs), `.cursor/rules/
 ## Verify an install
 
 - `skills/learn-anchor/SKILL.md` and all six `references/*.md` exist at the target.
-- Each slash command mentions `learn-anchor`, none mentions `learning-system`.
+- Each slash command mentions `learn-anchor` and routes through it.
 - Asking the agent "restate the default switches" returns: persistence on, diagnostic on, route/materials/assessment/interview off.
 - A first learning request triggers the intent guard or a 3–5 question diagnostic, one question at a time — not a dumped lecture and not a fabricated progress claim.
 
