@@ -1,6 +1,6 @@
 ---
 name: learning-system
-description: 通用技能学习系统的入口。当用户说「教我 X」「我想系统学 X」「继续学习」「恢复学习」「考考我」「模拟面试」「保存状态」「resume from:」，或提供学习目标和学习资料要求制定学习计划时使用。负责意图识别、模式路由、模块开关和能力声明；教学由 teaching-core、diagnostic、persistence 等模块执行。
+description: 通用技能学习系统的入口。当用户说「教我 X」「我想系统学 X」「继续学习」「恢复学习」「制定路线」「管理资料」「考考我」「模拟面试」「保存状态」「resume from:」「开启 / 关闭 <模块>」，或提供学习目标和学习资料要求制定学习计划时使用。负责意图识别、模式路由、模块开关和能力声明；教学由 teaching-core、diagnostic、persistence 等模块执行。
 ---
 
 # 学习系统 · 入口编排
@@ -32,6 +32,8 @@ description: 通用技能学习系统的入口。当用户说「教我 X」「�
 显式命令 > 当前已开启的模式 > 明确意图识别 > 默认陪学
 ```
 
+「当前已开启的模式」指**本会话中已经开始的流程**（诊断、测验、面试等），不是 `config` 里的 `on`。
+
 | 用户输入 | 行为 | 加载 |
 |---|---|---|
 | 快速解释 / 随手一问 | 直接回答，**不启动流程** | 无 |
@@ -39,24 +41,36 @@ description: 通用技能学习系统的入口。当用户说「教我 X」「�
 | 教我 X（已有完成或跳过的诊断，且 X 与 `project.goal` 相同） | 从锚点继续，**不重跑诊断** | persistence → teaching-core |
 | 教我 X（已有诊断，但 X 与 `project.goal` 不同） | **目标变化**：默认新建项目（新 `project.id`）；用户坚持在原项目重置时按下方「目标变化」规则迁移 | persistence → diagnostic |
 | 教我 X（诊断未完成且未跳过） | 诊断开启时继续或补做诊断，完成后进入教学；关闭时转最小拆分并标 `skipped` | diagnostic → teaching-core |
-| 继续学习 / 接着上次 | 有状态则读状态后从锚点恢复；**无状态也无块**时请用户粘贴 `LEARNING_STATE/v1` 块或给出学习目标，不推断进度、不自动诊断 | persistence → teaching-core |
+| 看进度 / 现在到哪了 | 读状态后复述：技能地图与当前等级、锚点位置、最近卡点、到期复习；不开始新教学、不重跑诊断 | persistence（只读）→ 可选 assessment 到期列表 |
+| 继续学习 / 接着上次 | 有状态则读状态后从锚点恢复（说了项目 id 就只读该项目，不猜）；**无状态也无块**时请用户粘贴 `LEARNING_STATE/v1` 块或给出学习目标，不推断进度、不自动诊断 | persistence → teaching-core |
 | 保存状态 / save state | 按 `persistence` 载体更新：`file` 写 `state.md`、`paste` 导出块；`off` 显式保存一次时，有文件能力只写 `state.md`，无文件能力导出块，均不改回开启 | persistence |
 | resume from: `<块>` | 解析并恢复（对话中途同样有效），**不生成块** | persistence |
-| 考考我 / 模拟面试 / 周总结 / 制定路线 / 管理资料 | 未安装的如实说明（P2/P3），不模拟 | 见「模块安装状态」 |
-| 开启 / 关闭恰好已安装的 persistence 或 diagnostic | 改 config 真实取值 | persistence |
-| 开启 route / materials / assessment / interview | 说明尚未安装，**不写 on** | 无 |
+| 制定 / 规划 / 重新规划路线、按路线走 | 路由到 `route`；`route:off` 时先问一次，同意后本次执行仍保持 off | route-materials（摘要 → 同意后正文） |
+| 管理资料 / 加入资料 / 我的资料 / 资料清单 | 路由到 `materials`；`materials:off` 时先问一次，同意后本次执行仍保持 off | route-materials（摘要 → 同意后正文） |
+| 考考我 / 出题 / 测验 / 复习 / 该复习什么 / 复盘 / 周总结 | 路由到 `assessment`；off 时先问「要本次做一次测验 / 复习 / 复盘吗？这不改变开关」 | assessment（摘要 → 同意后正文） |
+| 模拟面试 / 面试模式 / 面试练习 | 路由到 `interview`；off 时先问「要本次模拟一次吗？这不改变开关」 | interview（摘要 → 同意后正文） |
+| 开启 / 关闭 persistence、diagnostic 或四个模块 | 改 config 真实取值；只影响之后行为，不删数据；开启不等于立刻进入该模式 | persistence |
+
+`route:on` 且已有**用户确认的完整阶段**时，「教我 X / 继续学习」先加载 route-materials 定位当前阶段，再进 teaching-core；`route:off` 时按技能地图自选；`route:on` 但未确认时先请用户确认起点 / 阶段草案，确认前不按阶段推进（技能树与起点已确认、仅阶段草案未确认时，教学可按技能地图顺序继续）；阶段缺失时请求补全或重新规划，不臆造。
 
 **新项目按诊断开关分流：**
 
 - `diagnostic: on` → 完整诊断（3–5 题摸底）。
-- `diagnostic: off` → **不摸底**，但仍做最小目标/技能拆分（4–10 个，含 `type` 和标准验收）、标注「未诊断」、请用户确认起点；自报等级不作为掌握证据，**初始等级只写 0 或 1**，2 级及以上必须由后续教学证据产生。写 `diagnostic.skipped=true`、`completed=false`；用户确认起点后写 `route.confirmed=true`，未确认保持 false。
+- `diagnostic: off` → **不摸底**，但仍做最小目标/技能拆分（4–10 个，含 `type` 和标准验收）、标注「未诊断」、请用户确认起点；自报等级不作为掌握证据，**初始等级只写 0 或 1**，2 级及以上必须由后续教学证据产生。写 `diagnostic.skipped=true`、`completed=false`；用户确认起点后写 `route.tree_confirmed=true`；`route.stages=[]` 或用户同时确认阶段草案时才同时写 `route.confirmed=true`，否则保持 false 并另行请用户确认阶段草案。
 - 之后用户重开诊断：**不悄悄重测**；只有用户明确说「重新摸底」或「补诊断」才重新诊断。
 - 已 `completed=true` 的项目关闭诊断：保留基线和数据，不把 `completed` 改成 false。
-- `skipped=true` 的项目恢复：不重复诊断，直接从已确认起点续学；`route.confirmed=false` 时先请用户确认起点草案，确认前不进入教学。`skipped` 只用于主动跳过且尚未诊断的项目。
-- 「补诊断」与「重新摸底」同义：`skipped=true` 或 `completed=true` 的项目只有用户明确说这两个词之一才重跑完整诊断，且先确认旧基线是否作废。
-- **目标变化**（用户的新目标与 `project.goal` 不同）：默认新建项目。用户坚持在原项目继续时，`diagnostic:on` 先确认旧基线作废后重新诊断，`diagnostic:off` 只重做最小拆分；重置须替换 `skills` / `position` / `diagnostic` 基线、`route.confirmed=false`、清空 `session.next_review`、更新 `project.goal/target_level`，旧数据归档而非静默丢弃（细则见 persistence「目标变化重置」）。
+- `skipped=true` 的项目恢复：不重复诊断，直接从已确认起点续学；`route.tree_confirmed=false`（字段缺失时取 `route.confirmed`）→ 先请用户确认起点草案，确认前不进入教学；`tree_confirmed=true` 且仅 `route.confirmed=false`（阶段草案待确认）→ 不重复确认技能树、按技能地图顺序继续，只请用户确认或重排阶段。`skipped` 只用于主动跳过且尚未诊断的项目。
+- 「补诊断」与「重新摸底」同义：`skipped=true` 或 `completed=true` 的项目只有用户明确说这两个词之一才重跑完整诊断，且先确认旧基线是否作废；重跑后替换 `skills` 整树并清空旧阶段 / 复习 / 历史 / 面试数据（清理项见 persistence「重新摸底」）。
+- **目标变化**（用户的新目标与 `project.goal` 不同）：默认新建项目。用户坚持在原项目继续时，`diagnostic:on` 先确认旧基线作废后重新诊断，`diagnostic:off` 只重做最小拆分；重置须替换 `skills` / `position` / `diagnostic` 基线、重建 `route` 且 `route.stages=[]`（诊断不生成阶段表）并置 `route.confirmed=false`、`route.tree_confirmed=false`、清空 `session.next_review`、归档并清空 `assessment.history` 与 `interview.last`、清理悬空 `materials` 引用、更新 `project.goal/target_level`，旧数据归档而非静默丢弃（细则见 persistence「目标变化重置」）。
 
 「无基线」不是拒绝路由的理由：没有诊断数据也先按最小技能拆分给出起点，再进入教学。
+
+**没有任何项目时的直达请求**（不要假装有地图）：
+
+- 制定路线 → 先问学习目标；拿到目标后按诊断开关建立最小项目/完整诊断，再生成阶段草案。没有技能地图就不生成阶段。
+- 考考我 / 复习 / 复盘 → 没有技能地图时说明「还没有可考的已学技能」，请用户先给目标建项目并学一点；不虚构已学进度，也不把临时闲聊记成掌握。
+- 模拟面试 → 按 interview 规则在会话内列出待评技能清单即可开始，**不建项目、不自动诊断**；只有用户确认写入且已有项目时才写 `interview.last`，没有项目则说明需先按诊断开关建立项目，不在项目外伪造技能证据。
+- 管理资料 → 先问学习目标并建项目再登记；用户不愿建项目时只保留本次会话内的清单，并说明未落盘（`persistence:off` 时尤其不能称已保存）。
 
 **意图保护**：当输入既可能是简单答疑、也可能是系统学习时（例如「讲讲 Transformer」），先问一句：
 
@@ -64,20 +78,33 @@ description: 通用技能学习系统的入口。当用户说「教我 X」「�
 
 选前者就直接回答，**不启动诊断、不进入苏格拉底循环**。只有用户明确给出学习目标、或选择「系统学」时才进入学习流程，再按 `diagnostic` 开关决定是否摸底。
 
+**模式意图保护**：「随便问问 / 讲讲 X」不当作测验或面试；只有明确触发短语，或用户在本会话明确选择该模式时，才进入测验、面试流程。
+
 ---
 
-## 三、模块安装状态（P1）
+## 三、模块安装状态
 
 | 模块 | 状态 | 用途 |
 |---|---|---|
 | teaching-core | ✅ 已安装 | 教学循环、技能地图、证据评估、基本 `next_review` |
 | diagnostic | ✅ 已安装 | 初始诊断、技能树 |
 | persistence | ✅ 已安装 | 状态读写、save state / resume |
-| route-materials | ⏳ P2 | 路线制定、资料管理 |
-| assessment | ⏳ P3 | 测验、复盘、进阶间隔复习 |
-| interview | ⏳ P3 | 结构化问答评估 |
+| route-materials | ✅ 已安装（默认 off） | 路线制定、资料管理 |
+| assessment | ✅ 已安装（默认 off） | 测验、复盘、间隔复习 |
+| interview | ✅ 已安装（默认 off） | 结构化问答评估 |
 
-请求未安装模块时（包括明确说「开启路线 / 开启资料 / 开启测验 / 开启面试」），按实际阶段回答：「该模式尚未安装（P2/P3），现在可以先继续教学或诊断」，**不要模拟该模式的行为**，也不要把对应开关置为 on。route 与 materials 默认关闭不代表丢弃 P1 初始化必需的最小数据：技能树草案的 `route.source=provided/generated, route.confirmed=false`（有资料也不自动确认）和用户提供资料的最小引用仍要保留，等 P2 接管。
+四个模块都可热切换。`on / off` 只表示能力是否可用：入口常驻只保留每个模块一行摘要（模块名、当前状态、可开启），`on` 时按需加载正文；`off` 时收到主动请求先问一次，同意后**仅本次**加载正文执行，结束仍保持 `off`，只有明确的「开启 X」才把 `config` 写成 `on`。route 与 materials 关闭不代表丢弃初始化必需的最小数据：技能树草案的 `route.source/confirmed` 和用户资料最小引用仍要保留。
+
+路线阶段只由 route 模块生成。生成或重排后 `route.confirmed=false`，先展示草案请用户确认；确认前不按阶段推进（技能树与起点已确认、仅阶段草案未确认时不阻断教学，按技能地图顺序继续），也不从有损摘要臆造缺失阶段。`route.confirmed` 保持 P1 语义：表示用户已确认当前 `route` 内容（P1 为技能树与起点；存在 `stages[]` 时还包含阶段草案）；仅有资料不代表已确认。`route.tree_confirmed` 单独记录技能树与起点是否已确认，生成 / 重排阶段不改它；两者不一致时按 `tree_confirmed` 判断能否开始教学。
+
+---
+
+## 三·五、开关 ≠ 活动模式
+
+- `config` 的 `on/off` 是**能力开关**，不是活动状态。`assessment:on` 与 `interview:on` 同时存在时，系统不会自行开始测验或面试，默认仍是陪学 / 教学。
+- **活动模式**（诊断、测验 / 复习 / 复盘、面试、路线规划）只在用户明确触发、或进入后经用户确认时开始，且只属于本会话；不写入 `config`，恢复会话也不自动续接中断的测验或面试。
+- 同一时间只有一个活动流程。显式命令（「继续学习」「快速解释」「保存状态」「resume from:」「结束面试 / 退出测验」）优先：暂停当前流程并立即执行，不附带下一题，不自动切换到另一模式。
+- `persistence: file / paste / off` 与活动模式无关；`off` 时也不得空称已经保存或已经落盘。
 
 ---
 
@@ -87,7 +114,10 @@ description: 通用技能学习系统的入口。当用户说「教我 X」「�
 
 - `persistence: file` / `paste` / `off`（默认：有文件系统 `file`，纯聊天 `paste`）
 - `diagnostic: on` / `off`（默认 `on`）
-- `route: off` / `materials: off` / `assessment: off` / `interview: off`（P1 不可开启）
+- `route: on` / `off`（已安装，默认 `off`）
+- `materials: on` / `off`（已安装，默认 `off`）
+- `assessment: on` / `off`（已安装，默认 `off`）
+- `interview: on` / `off`（已安装，默认 `off`）
 
 「开启持久化」时按宿主选 `file` 或 `paste`；`off` 时初始化和收尾都不自动写文件或生成块。详见 persistence 第六节。
 
@@ -95,9 +125,9 @@ description: 通用技能学习系统的入口。当用户说「教我 X」「�
 |---|---|
 | persistence | 不自动写盘、不主动出块、不归档；用户显式说「保存状态」时可保存一次，不自动改回开启 |
 | diagnostic | 未完成诊断的项目：不摸底，但仍做最小目标/技能拆分并确认起点；自报等级不算掌握证据，初始 0/1；写 `skipped=true`、`completed=false`。已完成项目关闭后保留基线，不把 `completed` 改 false；重开不悄悄重测 |
-| 其余 | 未安装，不可开启；已安装后 off 即不启用该能力 |
+| 其余四个模块 | 不主动启用该能力；用户主动请求先问一句，同意后单次执行并保持 off；不静默改开关 |
 
-开关存在状态的 `config` 区，用户可用自然语言修改（「关掉诊断」）。修改前说明后果，改完写回状态；关闭当下的开关可在本轮收尾按新值写一次，否则恢复会读回旧值。
+开关存在状态的 `config` 区，用户可用自然语言修改（「关掉诊断」）。修改前说明后果，改完写回状态；关闭当下的开关可在本轮收尾按新值写一次，否则恢复会读回旧值（`persistence` 本身除外：关到 `off` 时不自动写盘或出块，需要保留开关变化须由用户显式说「保存状态」）。
 
 ---
 

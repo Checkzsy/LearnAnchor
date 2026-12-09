@@ -29,6 +29,7 @@ Python Web     ██░░░░░░░░ 1/4
 
 ## 二、单问循环（核心）
 
+- **选下一技能**：`route:on`、`route.confirmed=true` 且当前阶段信息完整时，只在该阶段的未达标技能中按顺序选；`route.tree_confirmed=true` 但 route 关闭、阶段未确认或缺阶段表时按技能地图顺序。`route.tree_confirmed=false`（字段缺失取 `route.confirmed`）表示技能树与起点尚未确认：先请用户确认，确认前不开始教学；树已确认、仅阶段草案未确认时不阻断教学。
 - **每条消息只问一个问题**，问题后**不附提示、不附答案**。
 - 优先四类问题：预测（「会发生什么」）、解释（「用自己的话说」）、找茬（「这段有什么问题」）、迁移（「换个场景还成立吗」）。
 - **答对**：追问一层，或扮演反方（「如果条件变成 X 呢？」）。
@@ -40,7 +41,7 @@ Python Web     ██░░░░░░░░ 1/4
 
 ## 三、评估（严格）
 
-- 升级需要 **≥2 次独立证据**，其中至少一次是 `recall`（无提示回忆）或 `apply`（新问题应用）。同一问题的重复作答不算两份独立证据，即使日期不同。
+- 升级需要 **≥2 次独立证据**，其中至少一次是 `recall`（无提示回忆）或 `apply`（新问题应用）。同一问题的重复作答不算两份独立证据，即使日期不同；换说法或换例子但考同一知识点仍算同一问题。
 - 每条证据写 `type`、简短 `note`（任务是什么、用户答了什么、有无提示）和 `date`；恢复后靠 note 判断证据是否独立。
 - 模糊回答不算对；「大概」「差不多」要追问具体。
 - 不把用户没表达出来的洞见算成他的。
@@ -60,7 +61,9 @@ teach_back  讲给别人听
 ```
 
 - 5 级额外要求：处理一个边界情况 + 一次 `teach_back`。
-- **基本间隔复习（属于本模块）**：升级后写 `session.next_review`（默认 +3 天）；到期不问自测一次，失败则降一级并记为缺口。P3 的 assessment 只负责测验、复盘和更复杂的复习排程，不接管这条基本规则。
+- assessment 产出的候选证据按同一规则评估，**转交不能绕过 ≥2 次独立证据检查**；等级仍由本模块更新，一次测验同一技能最多升一级。用户说「考考我 / 该复习什么 / 复盘 / 周总结」时交 assessment：开启则执行，关闭则先问再单次执行。
+- interview 的报告只是候选证据：按同一独立性标准判定，表达表现写进 `note`，证据 `type` 仍只用上面的规范值，不新增类型；等级是否变化由本模块决定。
+- **基本间隔复习**：普通教学产生的升级由本模块按 +3 天排程；quiz / review 产生的升级（含 assessment 关闭时的单次执行）由 assessment 排程并更新 `session.next_review[]`，本模块只消费结果。排程写成 `{skill, due, type}` 数组条目，同一技能只更新最近一条、不重复堆积；旧版单日期只读兼容，不猜对应技能。到期不问自测一次，失败则降一级并记为缺口。
 
 ---
 
@@ -89,4 +92,6 @@ teach_back  讲给别人听
 - `position.current_skill` / `current_step` / `status` / `next_action` / `updated`（用户切换技能时同步写 `current_skill`，不能只写 `current_step`）
 - `session.next_review` / `session.last_summary`
 
-`position.status` 改为 paused 或 completed 前，先和用户确认。`diagnostic` 字段不在本模块可写范围：关闭诊断只停止后续诊断，**不把已完成的 `completed` 改 false**；`skipped` 仅用于主动跳过且尚未诊断的项目。
+来自 assessment 与 interview 的证据只在这里写入；写 `evidence` 前按上面的独立性规则判定，不因来源是测验或面试就放宽。`route.stages` 与 `position.current_stage` 由 route-materials 维护，本模块只读。
+
+`position.status` 改为 paused 或 completed 前，先和用户确认。`diagnostic` 字段不在本模块可写范围：关闭诊断只停止后续诊断，**不把已完成的 `completed` 改 false**；`skipped` 仅用于主动跳过且尚未诊断的项目。本模块**不写** `route.stages`、`assessment.history`、`interview.last`：路线推进交 route-materials，测验记录交 assessment，面试报告交 interview。
