@@ -40,7 +40,7 @@ Python Web     ██░░░░░░░░ 1/4
 - 每条证据写 `type`、简短 `note`（任务是什么、用户答了什么、有无提示）和 `date`；恢复后靠 note 判断证据是否独立。
 - 模糊回答不算对；「大概」「差不多」要追问具体。
 - 不把用户没表达出来的洞见算成他的。
-- 不奉承。反馈格式：**对的是 X；还缺 Y；下一步试 Z。**
+- 不奉承。反馈格式：**对的是 X；还缺 Y；下一步试 Z。** 这条刚被记为新证据时补一句「这条算第 N 条独立证据，还差 M 条」；没有记录新证据就不说数字，不硬凑。
 - 缺 note/date 的旧证据保留为未知详情，**不能当作新升级证据**，也不因此降低已存等级。
 
 证据类型：
@@ -86,6 +86,9 @@ teach_back  讲给别人听
 - `project.target_level`（用户要求调整项目目标时）
 - `position.current_skill` / `current_step` / `status` / `next_action` / `updated`（用户切换技能时同步写 `current_skill`，不能只写 `current_step`）
 - `session.next_review` / `session.last_summary`
+
+- 会话收尾时若本次**没有产生任何新证据**，用一句「本次只答疑，没有推进技能」如实标注，不把答疑算成进展。
+- 停滞天数按当前技能最近一条证据的日期算（没有证据则用 `position.updated`）；≥14 天按入口 `看进度` 的提示语直说，不催促、不说教。
 
 来自 assessment 与 interview 的证据只在这里写入；写 `evidence` 前按上面的独立性规则判定，不因来源是测验或面试就放宽。`route.stages` 与 `position.current_stage` 按 references/route-materials.md 维护，本文件只读。
 
