@@ -4,7 +4,12 @@
 
 项目仍在迭代，尚未正式发版；下面是当前版本的能力概览。
 
-## 0.0.4（当前开发版）
+## 0.0.5（当前开发版）
+
+- **补齐测验反馈的缺口说明**：答错或跳过时先给一句「还缺 Y」，再出下一题或换角度；不能只记一笔就跳到下一题，也不公布答案（`references/assessment.md`、纯聊天版同步）。
+- **把仓库漂移检测写进加载闸门**：入口新增一行，恢复时状态含 `project.repo` 必读 `references/repo-learning.md`；无执行权限时也要在恢复第一句问是否比对版本，不静默跳过。
+
+## 0.0.4
 
 - **修复仓库学习的路由缺口**：恢复/继续学习时，状态含 `project.repo` 会加载 `references/repo-learning.md` 做版本漂移检测，不重做接入。
 - **修复建项目与锚点时机**：仓库学习先按新项目流程建项目（配置可跳过）；`skills[].anchor` 在技能树确认后由 repo-learning 回写，diagnostic 不写 anchor。
@@ -29,7 +34,7 @@
 - **状态持久化**：`state.md` 三区块（CORE / OPTIONAL / SESSION）与 `LEARNING_STATE/v1` 粘贴块共用一套字段；支持 `file` / `paste` / `off` 三种模式，没有写文件能力时不谎称已保存。
 - **入口编排**：触发优先级（显式命令 > 本会话已开始的流程 > 明确意图 > 默认陪学）、意图保护、开关热切换、模块加载闸门（执行模块前必须读取对应 `references/`）。
 - **可选模块**（默认关闭）：路线与资料、测验 / 复习 / 复盘、结构化面试；关闭时的主动请求先问再单次执行，不静默改开关。
-- **单入口技能包**：`skills/learn-anchor/SKILL.md` + 6 份 `references/`，模块正文按需读取，避免与 `interview`、`assessment` 等同名技能撞车。
+- **单入口技能包**：`skills/learn-anchor/SKILL.md` + 按需加载的 `references/`，模块正文按需读取，避免与 `interview`、`assessment` 等同名技能撞车。
 - **安装与分发**：`adapters/install/install.ps1`、`install.sh`（同名冲突检测、同名目录备份、用户级遮蔽警告、`DryRun`、装后校验、版本显示）；Claude Code 斜杠命令包装；`AGENTS.md` 与 `docs/install.md` 面向任意 Agent 的安装契约。
 - **纯聊天版**：`chat/core-prompt.md` 粘贴即用，覆盖全部模块。
 - **可见进度**：反馈带「第 N 条独立证据，还差 M 条」；`看进度` 列出每个技能的证据条数、类型与日期，以及 `updated`，并对 ≥14 天无新证据的技能直接提示停滞。

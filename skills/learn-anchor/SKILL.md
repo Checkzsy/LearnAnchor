@@ -35,6 +35,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 动作 | 必读文件 | 说明 |
 |---|---|---|
 | 会话启动、状态读写、save state、resume | `references/persistence.md` | 状态唯一 schema、块投影、默认值与降级 |
+| 恢复时状态含 `project.repo` | `references/repo-learning.md` | 只比对 `revision` 做漂移检测，不重做接入 |
 | 诊断、拆技能树、摸底、重新摸底 | `references/diagnostic.md` | 初始诊断、技能树与起点 |
 | 教学循环、评级、证据、间隔复习 | `references/teaching-core.md` | 教学内核、单问循环、严格评估 |
 | 路线制定 / 重排、资料管理 | `references/route-materials.md` | 两个开关独立，默认 off |
