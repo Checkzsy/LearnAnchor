@@ -4,7 +4,14 @@
 
 项目仍在迭代，尚未正式发版；下面是当前版本的能力概览。
 
-## 0.0.3（当前开发版）
+## 0.0.4（当前开发版）
+
+- **修复仓库学习的路由缺口**：恢复/继续学习时，状态含 `project.repo` 会加载 `references/repo-learning.md` 做版本漂移检测，不重做接入。
+- **修复建项目与锚点时机**：仓库学习先按新项目流程建项目（配置可跳过）；`skills[].anchor` 在技能树确认后由 repo-learning 回写，diagnostic 不写 anchor。
+- **统一副本路径口径**：`materials[].local` 一律记相对 `projects/<id>/` 的 `materials/<名>`；恢复时副本不存在则清空 `local` 并回退 `location`，纯聊天视为未验证位置。
+- **补边界说明**：粘贴块覆盖文件会丢弃未投影字段（`local`、`project.repo`、`skills[].anchor`）；URL 输入只读本地、clone 需单独授权；纯聊天块无 `revision` 时不做漂移检测。
+
+## 0.0.3
 
 - **开源仓库学习**：新增 `references/repo-learning.md`——原地只读接入（不 clone、不下载）、模块图 `project.repo`、两图分离（仓库事实 vs 技能树）、按目标类型（会用 / 懂原理 / 参与贡献）调整、读取顺序与预算（每轮 ≤5 文件 / 约 50 KB）、执行政策（能力不等于授权）、版本漂移检测。
 - **状态可选项**：新增 `project.repo`、`skills[].anchor`、`materials[].ref`（commit / tag / 下载日期），旧状态缺失时按缺省读取；粘贴块 `material=` 增补 `local`，恢复后副本位置不再丢失。

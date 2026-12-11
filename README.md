@@ -9,7 +9,7 @@
 
 核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
-当前开发版 **0.0.3**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
+当前开发版 **0.0.4**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
 
 ---
 
@@ -88,7 +88,7 @@ bash adapters/install/install.sh --scope user
 
 | 标识 | 当前值 | 作用 |
 |---|---|---|
-| 系统版本 | `0.0.3`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
+| 系统版本 | `0.0.4`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
 | 状态格式 | `schema_version: 1` | 标识学习进度的数据格式，与系统版本分别管理 |
 
 说「版本」「检查更新」或「升级」可查询**当前加载的技能包**；版本取自该包的 `VERSION`，缺文件时回答「版本未知」。这里的「检查更新」只报告本地版本与操作方式，不联网查询最新版，也不自动下载安装。

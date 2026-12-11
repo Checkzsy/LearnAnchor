@@ -64,7 +64,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 学这个开源项目 / 拆解这个仓库 / 看懂 <仓库> | 仓库学习：建项目 → 配置流程（可跳过，仓库路径即资料）→ 只读接入 → 模块图草案 → 选目标类型（会用 / 懂原理 / 参与贡献）→ 拆技能树 | `references/repo-learning.md` → `references/diagnostic.md` → `references/teaching-core.md` |
 | 配置 / 初始化 / 重新配置 | 走「新项目配置流程」（新建走三步：目标等级 → 有无资料 → 用法速览；已有项目「重新配置」只走资料与用法），一次一问，可「跳过配置」 | `references/persistence.md`（初始化）→ `references/route-materials.md`（资料） |
 | 看进度 / 现在到哪了 | 读状态后复述：技能地图与当前等级、每个技能的**证据条数、类型与日期**、锚点位置、最近卡点、到期复习、`updated` 日期；当前技能距上次新证据 ≥14 天时直接说「这个技能 N 天没有新证据，是卡住了、还是想换目标？」；不开始新教学、不重跑诊断 | `references/persistence.md`（只读）→ 可选 `references/assessment.md` 到期列表 |
-| 继续学习 / 接着上次 | 有状态则读状态后从锚点恢复（说了项目 id 就只读该项目，不猜；**有多个项目且没说 id** 时列出 `projects/*/state.md` 的 `id / goal / updated`（最多 5 条）请用户选，不按修改时间自动挑）；**无状态也无块**时请用户粘贴状态块或给出学习目标，不推断进度、不自动诊断 | `references/persistence.md` → `references/teaching-core.md` |
+| 继续学习 / 接着上次 | 有状态则读状态后从锚点恢复（说了项目 id 就只读该项目，不猜；**有多个项目且没说 id** 时列出 `projects/*/state.md` 的 `id / goal / updated`（最多 5 条）请用户选，不按修改时间自动挑）；**无状态也无块**时请用户粘贴状态块或给出学习目标，不推断进度、不自动诊断；状态含 `project.repo` 时加读 `references/repo-learning.md`，只做版本漂移检测，不重做接入 | `references/persistence.md` → `references/teaching-core.md` |
 | 保存状态 / save state | 按 `persistence` 载体更新：`file` 写 `state.md`、`paste` 导出块；`off` 显式保存一次时，有文件能力只写 `state.md`，无文件能力导出块，均不改回开启 | `references/persistence.md` |
 | resume from: `<块>` | 解析并恢复（对话中途同样有效），**不生成块** | `references/persistence.md` |
 | 制定 / 规划 / 重新规划路线、按路线走 | 按 `references/route-materials.md` 处理；`route:off` 时先问一次，同意后本次执行仍保持 off | `references/route-materials.md`（摘要 → 同意后正文） |
@@ -127,6 +127,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | route-materials | ✅ 已安装（默认 off） | 路线制定、资料管理 | `references/route-materials.md` |
 | assessment | ✅ 已安装（默认 off） | 测验、复盘、间隔复习 | `references/assessment.md` |
 | interview | ✅ 已安装（默认 off） | 结构化问答评估 | `references/interview.md` |
+| repo-learning | ✅ 已安装 | 开源仓库学习：只读接入、模块图、读取预算 | `references/repo-learning.md` |
 
 四个模块都可热切换。`on / off` 只表示能力是否可用：入口常驻只保留每个模块一行摘要（模块名、当前状态、可开启），`on` 时按需 `Read` 正文；`off` 时收到主动请求先问一次，同意后**仅本次**加载正文执行，结束仍保持 `off`，只有明确的「开启 X」才把 `config` 写成 `on`。route 与 materials 关闭不代表丢弃初始化必需的最小数据：技能树草案的 `route.source/confirmed` 和用户资料最小引用仍要保留。
 
