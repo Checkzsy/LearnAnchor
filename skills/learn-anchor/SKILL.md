@@ -1,6 +1,6 @@
 ---
 name: learn-anchor
-description: 通用技能学习系统的唯一入口。当用户说「教我 X」「我想系统学 X」「继续学习」「恢复学习」「看进度」「保存状态」「resume from:」「制定 / 规划路线」「管理 / 加入资料」「考考我」「复习」「复盘」「模拟面试」「开启 / 关闭 <模块>」，或提供学习目标和资料要求制定学习计划时使用。负责意图识别、模式路由、模块加载、开关与输出纪律；本技能是学习类请求的唯一入口，其他 references 模块不独立响应。
+description: 通用技能学习系统的唯一入口。当用户说「教我 X」「我想系统学 X」「继续学习」「恢复学习」「看进度」「保存状态」「resume from:」「制定 / 规划路线」「管理 / 加入资料」「考考我」「复习」「复盘」「模拟面试」「学这个开源项目 / 拆解这个仓库」「开启 / 关闭 <模块>」，或提供学习目标和资料要求制定学习计划时使用。负责意图识别、模式路由、模块加载、开关与输出纪律；本技能是学习类请求的唯一入口，其他 references 模块不独立响应。
 ---
 
 # 学习系统 · 单入口编排
@@ -40,6 +40,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 路线制定 / 重排、资料管理 | `references/route-materials.md` | 两个开关独立，默认 off |
 | 测验、复习、复盘 | `references/assessment.md` | 默认 off，只产出事实与候选证据 |
 | 模拟面试 | `references/interview.md` | 默认 off，只产出报告与候选证据 |
+| 开源仓库 / 项目源码学习 | `references/repo-learning.md` | 原地只读、模块图、读取预算、执行政策 |
 
 状态块模板 **不复制进本文件**，只存在于 `references/persistence.md`；生成或解析状态块按该文件第三节；恢复 / 继续学习流程按第四节。
 
@@ -60,6 +61,7 @@ description: 通用技能学习系统的唯一入口。当用户说「教我 X�
 | 教我 X（已有完成或跳过的诊断，且 X 与 `project.goal` 相同） | 从锚点继续，**不重跑诊断** | `references/persistence.md` → `references/teaching-core.md` |
 | 教我 X（已有诊断，但 X 与 `project.goal` 不同） | **目标变化**：默认新建项目（新 `project.id`，新建时同走配置流程）；用户坚持在原项目重置时按下方「目标变化」规则迁移 | `references/persistence.md` → `references/diagnostic.md` |
 | 教我 X（诊断未完成且未跳过） | 诊断开启时继续或补做诊断，完成后进入教学；关闭时转最小拆分并标 `skipped` | `references/diagnostic.md` → `references/teaching-core.md` |
+| 学这个开源项目 / 拆解这个仓库 / 看懂 <仓库> | 仓库学习：建项目 → 配置流程（可跳过，仓库路径即资料）→ 只读接入 → 模块图草案 → 选目标类型（会用 / 懂原理 / 参与贡献）→ 拆技能树 | `references/repo-learning.md` → `references/diagnostic.md` → `references/teaching-core.md` |
 | 配置 / 初始化 / 重新配置 | 走「新项目配置流程」（新建走三步：目标等级 → 有无资料 → 用法速览；已有项目「重新配置」只走资料与用法），一次一问，可「跳过配置」 | `references/persistence.md`（初始化）→ `references/route-materials.md`（资料） |
 | 看进度 / 现在到哪了 | 读状态后复述：技能地图与当前等级、每个技能的**证据条数、类型与日期**、锚点位置、最近卡点、到期复习、`updated` 日期；当前技能距上次新证据 ≥14 天时直接说「这个技能 N 天没有新证据，是卡住了、还是想换目标？」；不开始新教学、不重跑诊断 | `references/persistence.md`（只读）→ 可选 `references/assessment.md` 到期列表 |
 | 继续学习 / 接着上次 | 有状态则读状态后从锚点恢复（说了项目 id 就只读该项目，不猜；**有多个项目且没说 id** 时列出 `projects/*/state.md` 的 `id / goal / updated`（最多 5 条）请用户选，不按修改时间自动挑）；**无状态也无块**时请用户粘贴状态块或给出学习目标，不推断进度、不自动诊断 | `references/persistence.md` → `references/teaching-core.md` |

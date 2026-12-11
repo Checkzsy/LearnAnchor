@@ -45,6 +45,10 @@ project:
   target_level: 4          # 新技能的默认目标
   created: <YYYY-MM-DD>
   updated: <YYYY-MM-DD>
+  repo:                    # 可选：学习代码仓库时才有
+    location: <仓库根目录>
+    revision: <commit / tag，可空>
+    modules: [{ id, path, role, entry }]   # 模块图；无仓库时缺省
 config:
   persistence: file | paste | off
   diagnostic: on | off
@@ -72,6 +76,7 @@ skills:
     target: 4               # 覆盖 project.target_level；缺省继承
     type: concept | procedure | tool | case | debug | evaluate | transfer | articulation
     acceptance: <验收标准>   # 标准验收可省，按 type 推导（见下表）
+    anchor: <模块 id 或 file:line，可空>   # 源码锚点；见 references/repo-learning.md
     evidence: [{ type: <证据类型>, note: <任务、作答及有无提示的简短摘要>, date: <YYYY-MM-DD 或 null> }]
     gaps: [<未掌握点>]
 route:
@@ -82,7 +87,7 @@ route:
   current_stage_name: <阶段名>  # 仅显示；缺失时回退 current_stage
   stages: [{ id, name, goal, skills: [<技能 id>], exit_criteria, status: pending|active|done|skipped }]
 materials:
-  - { id, name, location, local, type: book|course|doc|code|video|null,
+  - { id, name, location, local, ref, type: book|course|doc|code|video|null,
       role: primary|supplementary|practice,
       covers: [<技能 id>],
       origin: user-provided|agent-generated|externally-verified|student-confirmed,
@@ -122,11 +127,13 @@ interview:
 |---|---|
 | `schema_version` | 1 |
 | `project.target_level` | 4 |
+| `project.repo` | 缺省（非仓库学习）；`modules` 缺失为空列表 |
 | `skills[].target` | 继承 `project.target_level` |
 | `skills[].level` | 0 |
 | `skills[].type` | concept；块中只用上表的英文规范值 |
 | `skills[].parent` | null；不按 id 前缀猜父子关系 |
 | `skills[].acceptance` | 按 `type` 的标准验收 |
+| `skills[].anchor` | null（不挂源码锚点） |
 | `skills[].evidence / gaps` | 空列表 |
 | `position.status` | learning |
 | `position.updated` | 当天；初始化或恢复缺失时置为当天，不声称是原日期 |
@@ -142,6 +149,7 @@ interview:
 | `materials[].type` | null（未知，不猜） |
 | `materials[].role / origin / verified / status` | primary / user-provided / false / unread |
 | `materials[].local` | null（未拷入工作目录；只写相对 `projects/<id>/` 的副本路径） |
+| `materials[].ref` | null（无版本锚点；仓库类资料记 commit / tag / 下载日期） |
 | `materials[].covers` | 空列表 |
 | `assessment.history` | 空列表；只保留最近 20 条 |
 | `session.next_review` | 空列表；旧单日期按一条 `{skill: 未知, due: 日期, type: recall}` 读，不按证据日期猜 |
@@ -172,7 +180,7 @@ position=<技能id>|<步骤>|status=<learning|paused|completed>|next=<下一步>
 skill=<id>|<name>|<type>|<级>/<目标>|parent=<父id或null>|ev=<证据type>~<note>~<date>;<证据type>~<note>~<date>|gap=<缺口>;<缺口>|accept=<非标准验收>
 route=<当前阶段名，可空>|source=<provided|generated|mixed|agent-generated|student-confirmed>|confirmed=<yes|no>|tree=<yes|no>
 materials=<数量>|<资料id>;<资料id>
-material=<id>|<name>|<role>|<origin>|<yes|no>|location=<路径、URL或贴入位置>
+material=<id>|<name>|<role>|<origin>|<yes|no>|location=<路径、URL或贴入位置>|local=<副本相对路径或空>
 diag=<yes|no|skipped>|baseline=<一句话>|unresolved=<未探明项>;<未探明项>
 mis=<误区>;<误区>
 last=<上次摘要>
@@ -194,8 +202,9 @@ END_LEARNING_STATE
 | `skills[].gaps` | `gap=` | 保留列表 |
 | `skills[].acceptance` | `accept=` | 仅非标准验收必写；标准验收按 `type` 推导 |
 | `position.current_stage/current_stage_name + route.source/confirmed/tree_confirmed` | `route=` | 只投影当前阶段名与来源、确认状态；缺失 `tree=` 时按 `confirmed` 取值；完整 `route.stages` 与阶段 id 不写。恢复后 `position.current_stage` 为空、只显示阶段名，**不按名称猜阶段 id**；route 开启时按技能地图顺序继续并说明阶段未随块保存 |
-| `materials` | `materials=` / `material=` | `materials=` 只写数量与全部 id；`material=` 保留 P1 最小引用 id/name/role/origin/verified/location |
-| `materials[].type/covers/status/local` | 不写 | 恢复后按默认值，不推断覆盖关系与副本位置 |
+| `materials` | `materials=` / `material=` | `materials=` 只写数量与全部 id；`material=` 保留 P1 最小引用 id/name/role/origin/verified/location/local |
+| `materials[].type/covers/status/ref` | 不写 | 恢复后按默认值，不推断覆盖关系与版本锚点；`local` 随 `material=` 保存 |
+| `project.repo` / `skills[].anchor` | 不写 | 模块图与源码锚点有损；恢复后按缺省处理，不重建模块图 |
 | `diagnostic.completed/skipped/baseline/unresolved` | `diag=` | yes → true/false；no → false/false；skipped → false/true；后两项保留 |
 | `session.misconceptions/last_summary` | `mis=` / `last=` | 保留 |
 | `session.next_review[]` | `next_review=` | 最多投影 3 条 `{skill,due,type}`，按到期排序；不写完整排程；超过 3 条时在块旁说明还有未写入的复习项不会随块保存 |
@@ -235,6 +244,7 @@ END_LEARNING_STATE
 |---|---|---|
 | persistence | 全部 | `project` / `config` / `capabilities` 初始化、全部字段的落盘与格式转换 |
 | diagnostic | goal、materials、skills、project.target_level | `diagnostic`、初始 `skills`（含 `target` / `acceptance` / `parent`）、`route.source/confirmed/tree_confirmed`（草案标记：初始 `false`；确认技能树写 `tree_confirmed=true`，`confirmed` 仅在无阶段草案或草案一并确认时为 `true`）、`position.current_skill/current_step/next_action/status/updated`、`materials` 条目 |
+| repo-learning | project.repo、materials、skills、position | `project.repo`（`location/revision/modules`）、`skills[].anchor`；不写等级、证据、诊断、`config` 或 `route`；登记仓库资料时按 references/route-materials.md 写 `materials` |
 | teaching-core | position、skills、route、session、project | `skills` 的 level/target/evidence/gaps、`project.target_level`、`position.current_skill/current_step/status/next_action/updated`、`session.next_review`、`session.last_summary`；**不写** `route.stages`、`assessment.history`、`interview.last` |
 | route-materials（P2） | goal、skills、route、position、materials | `route.source/confirmed/stages`、`position.current_stage/current_stage_name`、`materials`、`skills[].materials`；`route.tree_confirmed` 仅在字段缺失时按当时的 `confirmed` 补写一次，之后不改；用户确认阶段草案只写 `confirmed=true`、不写 `route.current_stage`、不改等级、证据、诊断或 config |
 | assessment（P3） | skills、gaps、route、session | `assessment.history`、`session.next_review`（含覆盖）、重置归档（仅 `file` 模式，按本文件执行）；等级变更按 references/teaching-core.md |
@@ -249,8 +259,8 @@ END_LEARNING_STATE
 1. `diagnostic:on` 先确认旧基线作废；`off` 直接重做最小拆分。
 2. **替换** `skills`（不与旧树合并）、`diagnostic`（`completed` / `skipped` / `baseline` / `unresolved` 全部重写）、`position` 锚点（含清空 `current_stage` / `current_stage_name`）；`route.source` 按新目标来源重写、`route.confirmed=false`、`route.tree_confirmed=false`、`route.stages=[]`；删除旧 `route.current_stage` / `route.current_stage_name`，避免被缺失回退迁移；清空 `session.next_review`；更新 `project.goal` 与 `project.target_level`。
 3. 保留 `materials` 中仍适用的条目，不适用的移除，并同步删掉 `skills[].materials` 里指向已移除资料的引用、以及 `materials[].covers` 中指向已移除技能的引用。
-4. 旧 `route.stages[]`、`session.next_review`、`assessment.history`、`interview.last` 与旧 `skills` 一并归档或清空，**不得留到新技能树上**；旧数据在 `file` 模式下先归档到 `projects/<id>/archive/<旧 updated>/`，`paste` / `off` 在重置前提示用户自行保存旧块。
-5. 「重新摸底」不换目标时：同样重新拆分并**替换** `skills` 整树与 `diagnostic`（不保留旧树条目、不与旧树合并）后，置 `route.confirmed=false`、`route.tree_confirmed=false`、清空 `route.stages`、`route.current_stage` / `route.current_stage_name`、`position.current_stage` / `position.current_stage_name`、`session.next_review`、`assessment.history`、`interview.last`、`session.last_summary` / `misconceptions`，并清理 `skills[].materials` 与 `materials[].covers` 中指向已移除技能/资料的引用；`project.goal` 不变；重置前先请用户确认丢弃旧 `skills` 与基线。
+4. 旧 `route.stages[]`、`session.next_review`、`assessment.history`、`interview.last` 与旧 `skills` 一并归档或清空，**不得留到新技能树上**；`skills[].anchor` 随树替换清空，仍是同一仓库时保留 `project.repo.location/revision` 并由 references/repo-learning.md 重新核对模块图，换了仓库则整块 `project.repo` 重写；旧数据在 `file` 模式下先归档到 `projects/<id>/archive/<旧 updated>/`，`paste` / `off` 在重置前提示用户自行保存旧块。
+5. 「重新摸底」不换目标时：同样重新拆分并**替换** `skills` 整树与 `diagnostic`（不保留旧树条目、不与旧树合并）后，置 `route.confirmed=false`、`route.tree_confirmed=false`、清空 `route.stages`、`route.current_stage` / `route.current_stage_name`、`position.current_stage` / `position.current_stage_name`、`session.next_review`、`assessment.history`、`interview.last`、`session.last_summary` / `misconceptions`，并清理 `skills[].materials` 与 `materials[].covers` 中指向已移除技能/资料的引用；`project.goal` 不变；清空 `skills[].anchor`（`project.repo` 保留，由 references/repo-learning.md 重新核对模块图）；重置前先请用户确认丢弃旧 `skills` 与基线。
 
 ---
 

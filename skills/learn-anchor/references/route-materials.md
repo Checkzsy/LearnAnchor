@@ -37,6 +37,7 @@
 | 字段 | 含义 |
 |---|---|
 | `id / name / location` | 标识、名称与路径 / URL / 贴入位置；缺定位信息先问，不编造 |
+| `ref` | 版本锚点：commit / tag / 下载日期；仓库类资料写，无则空 |
 | `role` | 兼容 P1 的 `primary / supplementary / practice` |
 | `type` | `book / course / doc / code / video`；无法识别时留空 |
 | `covers[]` | 已核对的覆盖技能 id，未知为空列表 |
@@ -61,6 +62,14 @@
 - 无文件能力时只登记 `location`，明说「未拷贝、也未读取内容」，不写 `local`。
 - 配置流程里的资料问句本身就是这次的一次性授权确认：用户答「没有 / 跳过」就不登记，全程保持 `off`，不再另问一遍；拷入同样保持 `off`，不改开关。
 - 删除资料只移除条目与技能引用，不删副本文件，除非用户明确要求。
+
+## 代码仓库
+
+- 仓库默认**原地只读引用**，不整仓拷入：`location` 记根目录、`type=code`、`ref` 记 commit 或 tag。
+- 确需拷入时按**子目录**选，不逐个点名文件；先列顶层清单与文件数/总大小。
+- 递归复制一律跳过 `.git/`、`node_modules/`、`dist|build|target/`、虚拟环境、二进制与符号链接，并说明跳过了什么。
+- 目录副本的 `local` 记副本根目录（`projects/<id>/materials/<目录名>`），不是单个文件名。
+- 读取顺序、读取预算与执行政策见 `references/repo-learning.md`；本文件只管登记与拷贝。
 
 ## 读写边界与收尾
 

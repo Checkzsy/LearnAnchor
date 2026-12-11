@@ -9,7 +9,7 @@
 
 核心原则：**协议 > 代码**。系统本体是一份入口 `SKILL.md` 加按需加载的 `references/`，任何 Agent 都能消费；代码只是可选适配器。
 
-当前开发版 **0.0.2**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
+当前开发版 **0.0.3**（`skills/learn-anchor/VERSION`），仍在迭代、尚未正式发版，能力概览见 [CHANGELOG.md](CHANGELOG.md)。系统版本与状态格式的 `schema_version` 是两件事；查询与更新方式见下方 [版本与更新](#版本与更新)。
 
 ---
 
@@ -17,7 +17,7 @@
 
 | 环境 | 做法 |
 |---|---|
-| 支持 skills 的 Agent（Claude Code 等） | 用一个技能目录 `skills/learn-anchor/`（入口 + 6 个 references），用安装脚本装入 |
+| 支持 skills 的 Agent（Claude Code 等） | 用一个技能目录 `skills/learn-anchor/`（入口 + 7 个 references），用安装脚本装入 |
 | 有文件系统但不支持 skills | 把 `skills/learn-anchor/` 复制到项目里，再在 `AGENTS.md` / `.cursor/rules/` / `GEMINI.md` 等宿主指令文件中指向它（逐宿主步骤与可粘贴片段见 [docs/install.md](docs/install.md)） |
 | 纯聊天框 | 把 `chat/core-prompt.md` 整段贴进系统提示或首条消息 |
 
@@ -88,7 +88,7 @@ bash adapters/install/install.sh --scope user
 
 | 标识 | 当前值 | 作用 |
 |---|---|---|
-| 系统版本 | `0.0.2`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
+| 系统版本 | `0.0.3`（开发中） | 技能目录里的 `VERSION`，随整个技能包一起安装；能力概览见 [CHANGELOG.md](CHANGELOG.md) |
 | 状态格式 | `schema_version: 1` | 标识学习进度的数据格式，与系统版本分别管理 |
 
 说「版本」「检查更新」或「升级」可查询**当前加载的技能包**；版本取自该包的 `VERSION`，缺文件时回答「版本未知」。这里的「检查更新」只报告本地版本与操作方式，不联网查询最新版，也不自动下载安装。
@@ -147,7 +147,8 @@ LearnAnchor/
 │           ├── persistence.md      # 状态协议：state.md / save state / resume
 │           ├── route-materials.md  # 路线：阶段规划 / 资料登记与引用
 │           ├── assessment.md       # 评估：测验 / 复习 / 复盘
-│           └── interview.md        # 面试：结构化问答评估
+│           ├── interview.md        # 面试：结构化问答评估
+│           └── repo-learning.md    # 开源仓库：只读接入 / 模块图 / 读取预算
 ├── adapters/
 │   ├── install/                    # 安装脚本（冲突检测 / 同名目录备份 / 校验）
 │   └── claude-code/commands/       # 可选斜杠命令包装，仅注入触发短语
@@ -203,6 +204,7 @@ LearnAnchor/
 | 版本 / 什么版本 / 检查更新 / 升级 | 报告实际加载包的 `VERSION` 与升级方式；读不到则说未知，不自动联网更新 | 入口 | 常开 |
 | 配置 / 初始化 / 重新配置 | 最多 3 问：目标等级 → 有无资料 → 用法速览；给本地路径时先列清单、二次确认后拷入 `projects/<id>/materials/` | 入口 | 常开 |
 | 教我 X / 我想系统学 X | 建项目：诊断开→先出草案技能树再 3–5 题摸底；诊断关→最小拆分+确认起点 | 诊断 | 开 |
+| 学这个开源项目 / 拆解这个仓库 / 看懂 <仓库> | 只读接入（顶层结构、README、依赖清单、入口）→ 模块图草案 → 选目标类型拆技能树；版本记 commit，源码不执行 | 仓库学习 | 常开 |
 | 看进度 / 现在到哪了 | 复述技能等级、锚点位置、最近卡点与到期复习；不开始新教学 | 持久化（只读） | 开 |
 | 继续学习 / 接着上次 | 读 state.md 或粘贴块，复述位置后续学；无状态则请用户粘贴块或给目标 | 持久化 | 开 |
 | 保存状态 / resume from: `<块>` | 写 state.md 或输出 LEARNING_STATE/v1 块；后者只恢复不生成 | 持久化 | — |
@@ -260,7 +262,8 @@ LearnAnchor/
 - [x] 路线与资料管理（`references/route-materials.md`）
 - [x] 测验 / 复习 / 复盘（`references/assessment.md`）
 - [x] 结构化面试评估（`references/interview.md`）
-- [x] 单入口技能包（`learn-anchor` + 6 份 `references/` + 模块必读闸门）
+- [x] 开源仓库学习（`references/repo-learning.md`：原地只读、模块图、读取预算、执行政策、版本漂移检测）
+- [x] 单入口技能包（`learn-anchor` + 7 份 `references/` + 模块必读闸门）
 - [x] 安装脚本（同名冲突检测、同名目录备份、用户级遮蔽警告、DryRun）与多宿主安装指南
 - [x] Claude Code 可选斜杠命令包装（11 条）
 - [x] 系统版本标识（`VERSION` + `CHANGELOG.md`）与状态迁移契约

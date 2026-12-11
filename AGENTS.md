@@ -1,6 +1,6 @@
 # LearnAnchor — agent instructions
 
-Portable, protocol-first learning system. One entry skill plus six reference modules; no runtime code required. This file is for any AI agent that is asked to use, install, or modify this repository. Read it before acting.
+Portable, protocol-first learning system. One entry skill plus seven reference modules; no runtime code required. This file is for any AI agent that is asked to use, install, or modify this repository. Read it before acting.
 
 ## Layout
 
@@ -8,7 +8,8 @@ Portable, protocol-first learning system. One entry skill plus six reference mod
 skills/learn-anchor/SKILL.md          single entry: triggers, routing, switches, gates
 skills/learn-anchor/VERSION           system version, also copied into installed bundle
 skills/learn-anchor/references/       persistence, teaching-core, diagnostic,
-                                      route-materials, assessment, interview
+                                      route-materials, assessment, interview,
+                                      repo-learning
 chat/core-prompt.md                   standalone merged prompt for plain chat
 CHANGELOG.md                          current capability overview
 adapters/claude-code/commands/        11 optional slash-command wrappers
@@ -21,7 +22,7 @@ THIRD_PARTY_NOTICES.md                upstream MIT notice
 ## Hard invariants — do not break these
 
 1. **Protocol over code.** The system is Markdown. Do not add runtime dependencies, build steps, or scripts for behavior that the prompts already define.
-2. **Single entry.** All learning requests enter through `skills/learn-anchor/SKILL.md`. Never split the six modules back into independent skills, never rename the skill directory, never add a second entry.
+2. **Single entry.** All learning requests enter through `skills/learn-anchor/SKILL.md`. Never split the seven modules back into independent skills, never rename the skill directory, never add a second entry.
 3. **References gate.** Before diagnosis, teaching, route/materials, quiz/review, interview, or state read/write, the entry requires reading the matching `references/*.md`. If a file cannot be read, degrade and say so; never invent its rules from memory.
 4. **One state schema.** `LEARNING_STATE/v1` is defined only in `skills/learn-anchor/references/persistence.md`. The copy in `chat/core-prompt.md` must stay byte-identical to it. Do not add a third copy.
 5. **No fabricated state or evidence.** If you cannot write files, say "not saved" and emit a paste block instead. Never claim persistence you do not have.
@@ -57,7 +58,7 @@ Host instruction files: `AGENTS.md` (Codex and compatible CLIs), `.cursor/rules/
 
 ## Verify an install
 
-- `skills/learn-anchor/SKILL.md` and all six `references/*.md` exist at the target.
+- `skills/learn-anchor/SKILL.md` and all seven `references/*.md` exist at the target.
 - Each slash command mentions `learn-anchor` and routes through it.
 - Asking the agent "restate the default switches" returns: persistence on, diagnostic on, route/materials/assessment/interview off.
 - A first learning request triggers the intent guard or a 3–5 question diagnostic, one question at a time — not a dumped lecture and not a fabricated progress claim.

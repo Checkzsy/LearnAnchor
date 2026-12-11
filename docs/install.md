@@ -37,7 +37,7 @@ bash adapters/install/install.sh --scope project --dry-run
 
 脚本行为：
 
-- 装 `skills/learn-anchor/`（入口 + 6 个 references）与 11 条命令到 `<项目>/.claude/` 或 `~/.claude/`。
+- 装 `skills/learn-anchor/`（入口 + 7 个 references）与 11 条命令到 `<项目>/.claude/` 或 `~/.claude/`。
 - 已存在同名技能目录 → 整体改名为 `learn-anchor.bak-<时间戳>` 再装，不删除。
 - 同名命令内容不同 → 默认跳过并提示；`-Force` / `--force` 才覆盖。
 - 装项目级且用户级也有 `learn-anchor` → 警告遮蔽（优先级：企业 > 用户 > 项目）。
@@ -69,7 +69,7 @@ Copy-Item -Recurse "skills\learn-anchor" "<项目>\skills\"
 
 指针句（路径按你的实际位置改）：
 
-> 当用户提出学习请求（教我 X / 我想系统学 X / 继续学习 / 看进度 / 保存状态 / 考考我 / 复习 / 复盘 / 制定路线 / 管理资料 / 模拟面试 等），先完整读取 `skills/learn-anchor/SKILL.md`，再按其中的加载闸门读取 `references/` 对应文件。不要凭记忆回答学习规则、默认开关或状态格式。
+> 当用户提出学习请求（教我 X / 我想系统学 X / 继续学习 / 看进度 / 保存状态 / 考考我 / 复习 / 复盘 / 制定路线 / 管理资料 / 模拟面试 / 学这个仓库 等），先完整读取 `skills/learn-anchor/SKILL.md`，再按其中的加载闸门读取 `references/` 对应文件。不要凭记忆回答学习规则、默认开关或状态格式。
 
 各宿主的指令文件：
 
@@ -103,7 +103,7 @@ alwaysApply: true
 
 ## 装完怎么验证
 
-1. **文件齐**：目标下存在 `skills/learn-anchor/SKILL.md` 和 6 个 `references/*.md`（persistence、teaching-core、diagnostic、route-materials、assessment、interview）。
+1. **文件齐**：目标下存在 `skills/learn-anchor/SKILL.md` 和 7 个 `references/*.md`（persistence、teaching-core、diagnostic、route-materials、assessment、interview、repo-learning）。
 2. **入口唯一**：目标里只有一个 LearnAnchor 技能目录 `learn-anchor`，没有多套一层（如 `.claude/skills/LearnAnchor/skills/...`）。
 3. **默认开关**：问 Agent「现在默认开了哪些模块」，正确回答是 persistence 开、diagnostic 开，路线 / 资料 / 测验 / 面试关。
 4. **行为抽查**：说「教我 SQL 索引」。应该先确认意图（快速讲清楚还是系统学）或开始 3–5 题诊断、一次只问一题；不应直接甩一大段课，也不应声称已保存进度。
